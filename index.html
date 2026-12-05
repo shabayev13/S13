@@ -1,0 +1,204 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="S13">
+<meta name="theme-color" content="#070b1a"><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><title>S13 · BTC/USDT</title>
+<style>
+:root{--cy:#5ee3ff;--vi:#9a8cff;--mint:#46e3a2;--rose:#ff6f91;--amb:#ffbf5e;--mu:#8f9bc9;--tx:#e4e9ff;--line:rgba(130,160,255,.16)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(900px 600px at 0% -10%,#18235a,transparent 60%),radial-gradient(700px 500px at 100% 0,#2b1a58,transparent 55%),#070b1a;
+color:var(--tx);font:15px/1.45 -apple-system,system-ui,sans-serif;min-height:100vh;-webkit-text-size-adjust:100%}
+#nn{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.w{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mu{color:var(--mu)}.s{font-size:12px}
+.pr{font:700 38px/1.05 ui-rounded,-apple-system,system-ui;letter-spacing:-.02em}
+.pr small{font-size:13px;color:var(--mu);font-weight:500;margin-left:6px}
+#rf{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--cy);font-size:20px}
+#rf.sp{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+nav{display:flex;gap:8px;margin:12px 0}
+nav button{flex:1;padding:10px 0;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mu);font:600 14px -apple-system,system-ui}
+nav button.on{background:linear-gradient(120deg,var(--cy),var(--vi));color:#06101f;border-color:transparent}
+.g{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.g{grid-template-columns:minmax(0,1fr) 340px}}
+.col{display:flex;flex-direction:column;gap:14px}
+.p{background:rgba(13,20,48,.66);border:1px solid var(--line);border-radius:20px;padding:14px 16px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.p.c{padding:6px}canvas#cv{width:100%;height:300px;display:block}
+h2{font:700 17px ui-rounded,system-ui;margin:0 0 4px}h3{font:500 13px system-ui;color:var(--mu);margin:10px 0 4px}
+.sh{display:flex;justify-content:space-between;gap:12px}
+.cf{text-align:right}.cf b{display:block;font:700 32px/1 ui-rounded,system-ui;background:linear-gradient(120deg,var(--cy),var(--vi));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pb{display:grid;grid-template-columns:96px 1fr 38px;gap:8px;align-items:center;font-size:13px;margin:8px 0}.pb b{text-align:right}
+.bar{height:7px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--vi),var(--cy));border-radius:9px}
+.d{display:inline-block;padding:4px 14px;border-radius:10px;font-weight:700;font-size:13px;margin-top:4px}
+.L{background:rgba(70,227,162,.16);color:var(--mint)}.S{background:rgba(255,111,145,.16);color:var(--rose)}.W{background:rgba(255,191,94,.14);color:var(--amb)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(130,160,255,.1);font-size:14px}.kv:last-child{border:0}
+.kv span{color:var(--mu)}.kv b{text-align:right}
+ul{margin:4px 0 0;padding-left:18px;color:#c9d3ff;font-size:14px}li{margin:4px 0}
+.lv{padding:9px 11px;border-left:3px solid;border-radius:4px 12px 12px 4px;background:rgba(255,255,255,.03);margin:6px 0}
+.lv.r{border-color:var(--rose)}.lv.u{border-color:var(--mint)}.lv .h{display:flex;justify-content:space-between;align-items:baseline}
+.lv b{font:700 16px ui-rounded,system-ui}.ch{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 3px}
+.ch span{font-size:11px;padding:2px 9px;border-radius:99px;background:rgba(154,140,255,.14);color:#cfc8ff}
+.fx{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-top:1px solid rgba(130,160,255,.1)}
+.fx span{color:var(--mu);font-size:13px}.fx b{font:700 17px ui-rounded,system-ui;text-align:right}.fx small{grid-column:1/-1;text-align:right;color:var(--mu);font-size:12px}
+input{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:9px 10px;font-size:16px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+#er{display:none;background:rgba(255,111,145,.15);color:var(--rose);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+.ft{margin-top:18px;color:var(--mu);font-size:12px;text-align:center}
+</style></head><body><canvas id="nn"></canvas>
+<div class="w"><header><div><div class="mu s">S13 · торговля от уровней</div><div class="pr" id="pr">…</div><div class="mu s" id="up">Загрузка…</div></div>
+<button id="rf" aria-label="Обновить">↻</button></header>
+<nav id="tabs"></nav><div id="er"></div>
+<div class="g"><div class="col"><div class="p c"><canvas id="cv"></canvas></div><div id="sc"></div><div id="lv"></div></div>
+<aside class="col"><div id="fx"></div><div class="p"><h2>Риск</h2><div class="f2"><label class="mu s">Депозит, $<input id="dep" type="number" inputmode="decimal" placeholder="5000"></label>
+<label class="mu s">Риск, %<input id="rk" type="number" inputmode="decimal" placeholder="1"></label></div></div></aside></div>
+<p class="ft">Аналитика по формализованной логике S13 Trading. Не является инвестиционной рекомендацией.</p></div>
+<script>
+//ANALYSIS_START
+const TFS=['15m','1h','4h','1d'],RK={'15m':0,'1h':1,'4h':2,'1d':3},TFB=[0,4,10,16],HB=[0,6,12,18];
+const KW={trend_break:28,limit:22,paranormal:16,consolidation:12,false_break:10,mirror:8,pullback:6,extremum:3};
+const KR={trend_break:'излом тренда',limit:'лимитный игрок',paranormal:'паранормальный бар',consolidation:'проторговка',false_break:'ложный пробой',mirror:'зеркальный',pullback:'откатный бар',extremum:'экстремум'};
+const VS=65,ST=45,MD=28,sgn=Math.sign;
+const f0=(x,d=0)=>x==null||isNaN(x)?'—':x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const lab=s=>s>=VS?'очень сильный':s>=ST?'сильный':s>=MD?'средний':'слабый';
+function prep(d){let a=0;d.forEach((x,i)=>{const pc=i?d[i-1].c:x.o,tr=Math.max(x.h-x.l,Math.abs(x.h-pc),Math.abs(x.l-pc));a=i?a+(tr-a)/14:tr;x.a=a});
+d.forEach((x,i)=>{if(i<5)x.vm=NaN;else{let s=0,c=0;for(let j=Math.max(0,i-20);j<i;j++){s+=d[j].v;c++}x.vm=s/c}x.para=x.v>=3*x.vm&&x.h-x.l>=.8*x.a});return d}
+function swings(d,k=3){const H=[],Lw=[];for(let i=k;i<d.length-k;i++){let a=-1e18,b=1e18,c=-1e18,e=1e18;
+for(let j=i-k;j<i;j++){a=Math.max(a,d[j].h);b=Math.min(b,d[j].l)}for(let j=i+1;j<=i+k;j++){c=Math.max(c,d[j].h);e=Math.min(e,d[j].l)}
+if(d[i].h>a&&d[i].h>=c)H.push([i,d[i].h]);if(d[i].l<b&&d[i].l<=e)Lw.push([i,d[i].l])}return[H,Lw]}
+function tbreak(d,H,Lw){const o=[],n=d.length;
+for(let a=1;a<Lw.length;a++){const[i,p]=Lw[a];if(p<=Lw[a-1][1])continue;const nx=H.find(x=>x[0]>i),pv=[...H].reverse().find(x=>x[0]<i);if(!nx||!pv||nx[1]<=pv[1])continue;
+const[hi,hp]=nx;let j=-1;for(let q=hi;q<n;q++)if(d[q].c<p){j=q;break}if(j<0)continue;let m=-1e18;for(let q=hi+1;q<=j;q++)m=Math.max(m,d[q].h);if(j>hi&&m>hp)continue;o.push([p,'trend_break',i])}
+for(let a=1;a<H.length;a++){const[i,p]=H[a];if(p>=H[a-1][1])continue;const nx=Lw.find(x=>x[0]>i),pv=[...Lw].reverse().find(x=>x[0]<i);if(!nx||!pv||nx[1]>=pv[1])continue;
+const[lo,lp]=nx;let j=-1;for(let q=lo;q<n;q++)if(d[q].c>p){j=q;break}if(j<0)continue;let m=1e18;for(let q=lo+1;q<=j;q++)m=Math.min(m,d[q].l);if(j>lo&&m<lp)continue;o.push([p,'trend_break',i])}
+return o}
+const para=d=>d.flatMap((x,i)=>x.para?[[x.c>=x.o?x.h:x.l,'paranormal',i]]:[]);
+function consol(d,w=8,k=1.8){const o=[],n=d.length;let s=0;while(s<=n-w){let e=s+w,hi=-1e18,lo=1e18,ih=s,il=s;
+for(let i=s;i<e;i++){if(d[i].h>hi){hi=d[i].h;ih=i}if(d[i].l<lo){lo=d[i].l;il=i}}
+if(hi-lo<=k*d[e-1].a){while(e<n&&Math.max(hi,d[e].h)-Math.min(lo,d[e].l)<=k*d[e].a){if(d[e].h>hi){hi=d[e].h;ih=e}if(d[e].l<lo){lo=d[e].l;il=e}e++}
+o.push([hi,'consolidation',ih],[lo,'consolidation',il]);s=e}else s++}return o}
+function pull(d){const o=[];for(let i=3;i<d.length-2;i++){const x=d[i];
+if(x.c<x.o&&d[i-3].c<d[i-1].c&&d[i+1].c>x.h)o.push([x.h,'pullback',i]);else if(x.c>x.o&&d[i-3].c>d[i-1].c&&d[i+1].c<x.l)o.push([x.l,'pullback',i])}return o}
+function cluster(c,tol){c=[...c].sort((a,b)=>a[0]-b[0]);const g=[];let s=0;for(const x of c){if(g.length&&Math.abs(x[0]-s/g[g.length-1].length)<=tol){g[g.length-1].push(x);s+=x[0]}else{g.push([x]);s=x[0]}}return g}
+function scanFB(d,p,st,atr){const n=d.length,s=[];for(let i=st;i<n;i++){let v=sgn(d[i].c-p);if(!v)v=s.length?s[s.length-1]:1;s.push(v)}
+const runs=[];for(let k=0;k<s.length;){let j=k;while(j<s.length&&s[j]===s[k])j++;runs.push([s[k],st+k,j-k]);k=j}
+const fbs=[];let pe=null;for(let r=1;r<runs.length;r++){const[side,a,ln]=runs[r],pv=runs[r-1];if(ln>3||pv[0]!==-side||pv[2]<2)continue;
+const seg=d.slice(a,a+ln),exc=side>0?Math.max(...seg.map(x=>x.h))-p:p-Math.min(...seg.map(x=>x.l));if(exc>1.5*atr)continue;
+const rec={start:a,m:ln,home:pv[0],depth:exc};if(r<runs.length-1)fbs.push(rec);else pe=rec}return[fbs,pe]}
+function enrich(d,L,tol,atr){const n=d.length,p=L.p,i0=L.bsu;let home=sgn(d[i0].c-p)||sgn(d[i0].o-p)||1,last=-10;const dv=[];
+for(let j=i0+1;j<n;j++){const x=d[j],s=sgn(x.c-p);if(x.l<=p+tol&&x.h>=p-tol&&s&&s===home&&j-last>=3){dv.push(Math.abs(s>0?p-x.l:x.h-p));L.bpu.push([x.t,s>0?x.l:x.h]);last=j}if(s)home=s}
+const sd=[];for(let i=i0;i<n;i++){let v=sgn(d[i].c-p);if(!v)v=sd.length?sd[sd.length-1]:1;sd.push(v)}
+const rl=[];for(let k=0;k<sd.length;){let j=k;while(j<sd.length&&sd[j]===sd[k])j++;rl.push(j-k);k=j}
+for(let i=1;i<rl.length;i++)if(rl[i-1]>=3&&rl[i]>=3)L.cross++;
+L.fbs=scanFB(d,p,i0+1,atr)[0];
+if(L.fbs.some(f=>f.start>=n*.5&&f.depth>=.05*atr))L.k.add('false_break');
+if(L.cross>=1&&L.bpu.length>=2)L.k.add('mirror');
+dv.sort((a,b)=>a-b);const med=dv.length?dv[dv.length>>1]:.1*atr;
+if(L.bpu.length>=3&&!L.fbs.length&&!L.cross&&med<=.6*tol)L.k.add('limit');
+if(!L.k.size)L.k.add('extremum');L.luft=Math.min(Math.max(med,.03*atr),.6*atr)}
+function sc(L){let r=0;L.k.forEach(k=>r+=KW[k]);r+=5*Math.min(L.bpu.length,4)+3*Math.min(L.fbs.length,3)+TFB[RK[L.tf]];L.htf.forEach(t=>r+=HB[RK[t]]);return Math.min(100,r*(1-.25*L.age))}
+function build(d,tf){const n=d.length,atr=d[n-1].a,tol=Math.max(.35*atr,d[n-1].c*.0005),[H,Lw]=swings(d);
+const c=[...H,...Lw].map(([i,p])=>[p,'swing',i]).concat(tbreak(d,H,Lw),para(d),consol(d),pull(d)),out=[];
+for(const g of cluster(c,tol)){const k=new Set(g.filter(x=>x[1]!='swing').map(x=>x[1])),b=Math.min(...g.map(x=>x[2]));
+const L={p:g.reduce((s,x)=>s+x[0],0)/g.length,tf,k,bsu:b,t0:d[b].t,age:(n-1-b)/n,bpu:[],fbs:[],cross:0,luft:0,htf:[],score:0};
+enrich(d,L,tol,atr);if(L.k.size==1&&L.k.has('extremum')&&!L.bpu.length&&g.length<2)continue;L.score=sc(L);out.push(L)}return out}
+function applyHTF(raw,P){for(const tf of TFS){const tol=.5*P[tf][P[tf].length-1].a;for(const L of raw[tf]){
+for(const t2 of TFS)if(RK[t2]>RK[tf]&&raw[t2].some(M=>Math.abs(M.p-L.p)<=tol&&M.score>=MD))L.htf.push(t2);L.score=sc(L)}}}
+function combine(tf,raw,P){const out=[...raw[tf]],tol=.5*P[tf][P[tf].length-1].a;
+for(const t2 of TFS)if(RK[t2]>RK[tf])for(const M of raw[t2])if(M.score>=MD&&!out.some(L=>Math.abs(M.p-L.p)<=tol))out.push(M);return out}
+function nextL(pool,p,dir,gap){const c=dir=='LONG'?pool.filter(x=>x.p>p+gap).sort((a,b)=>a.p-b.p):pool.filter(x=>x.p<p-gap).sort((a,b)=>b.p-a.p);return c[0]}
+function lstate(d,L,atr){const p=L.p,n=d.length,[fb,pe]=scanFB(d,p,Math.max(0,n-60),atr);if(pe)return['fb_pending',pe];
+const rc=fb.filter(f=>f.start+f.m>=n-3);if(rc.length)return['fb_done',rc[rc.length-1]];
+const s=d.slice(-14).map(x=>sgn(x.c-p)),sd=s[s.length-1]||1;let m=0;for(let i=s.length-1;i>=0;i--){if(s[i]===sd)m++;else break}
+if(m>=4&&m<s.length)return['breakout',{side:sd,m}];const z=L.luft+.1*d[n-1].a,x=d[n-1];return[x.l<=p+z&&x.h>=p-z?'touch':'approach']}
+const STR={far:'цена в канале между сильными уровнями',approach:'подход к уровню',touch:'касание — цена в зоне уровня (с люфтом)',fb_pending:'формируется ложный пробой — ждём возврата',fb_done:'ложный пробой завершён — цена вернулась',breakout:'уровень пробит и закреплён — ждём ретест'};
+const LBL={bounce:'Отбой от уровня',break:'Пробой уровня',acc:'Набор позиции — ждать лимитного игрока'};
+function plan(dir,L,mode,pool,all,atr,P){const p=L.p,lf=L.luft,sd=lf+.25*atr,lg=dir=='LONG',stop=lg?p-sd:p+sd,o={dir,mode,lo:p-lf,hi:p+lf,stop,sd,far:null};
+if(mode!='bounce')o.far=lg?[p+lf,p+lf+.5*atr]:[p-lf-.5*atr,p-lf];
+const T=nextL(pool,p,dir,.5*atr);o.target=T?(lg?T.p-T.luft:T.p+T.luft):(lg?p+3*atr:p-3*atr);o.room=Math.abs(o.target-p);o.stops=o.room/sd;
+const g=all.filter(x=>(x.tf=='4h'||x.tf=='1d')&&x.score>=ST),u=g.filter(x=>x.p>P).map(x=>x.p).sort((a,b)=>a-b),w=g.filter(x=>x.p<=P).map(x=>x.p).sort((a,b)=>b-a);
+o.gs=u.length&&w.length?(u[0]-w[0])/sd:null;return o}
+function scen(d,P,atr,L,eng,all,pool){const opp=x=>x=='LONG'?'SHORT':'LONG',[st,inf]=eng?lstate(d,L,atr):['far'];let bd,kd;
+if(st=='fb_pending'||st=='fb_done'){bd=inf.home>0?'LONG':'SHORT';kd=opp(bd)}else if(st=='breakout'){kd=inf.side>0?'LONG':'SHORT';bd=opp(kd)}else{bd=P<L.p?'SHORT':'LONG';kd=opp(bd)}
+const sd=L.luft+.25*atr,nb=nextL(pool,L.p,kd,.5*atr),rb=nb?Math.abs(nb.p-L.p)/sd:10,s=L.score,nt=[];let b=20+.5*s,k=20+.5*(100-s),a=10;
+if(st=='fb_done'){b+=25;k-=8;nt.push('Сильный уровень + завершённый ложный пробой → высокая вероятность отбоя')}else if(st=='fb_pending'){b+=15;nt.push('Ложный пробой формируется: подтверждением станет возврат за уровень')}
+if(L.k.has('limit')){b+=12;a-=3;nt.push('На уровне проявлялся лимитный игрок: хвосты бились в одну точку')}
+if(L.k.has('consolidation')&&!L.k.has('limit')){a+=25;b-=5;nt.push('Уровень проторговывается — ждать проявления лимитного игрока')}
+if(L.bpu.length>=4&&!L.k.has('limit')){k+=8;nt.push('Много касаний без лимитного игрока — уровень «пилят»')}
+if(rb>=8&&s<ST){k+=12;nt.push('Слабый уровень + большой запас хода за ним → выше шанс пробоя')}else if(rb<4){k-=10;b+=5;nt.push('За уровнем мало запаса хода — пробой менее привлекателен')}
+if(st=='breakout'){k+=30;b-=15}if(st=='far')a+=40;if(st=='approach')a+=20;
+b=Math.max(b,1);k=Math.max(k,1);a=Math.max(a,1);const t=b+k+a,pr={bounce:b/t,break:k/t,acc:a/t},key=Object.keys(pr).reduce((x,y)=>pr[y]>pr[x]?y:x);
+const q=Math.min(1,(L.bpu.length+L.k.size+2*L.htf.length)/8),conf=Math.min(95,Math.round(100*pr[key]*(.65+.35*q)*1.15));let pl;
+if(key=='break')pl=plan(kd,L,st=='breakout'?'retest':'break',pool,all,atr,P);else{const pb=pr.bounce>=pr.break;pl=plan(pb?bd:kd,L,pb?'bounce':'break',pool,all,atr,P)}
+pl.cond=key=='acc';const kinds=[...L.k].sort((x,y)=>KW[y]-KW[x]).map(x=>KR[x]).join(', ');
+return{key,pr,conf,st,L,dir:key=='acc'?null:(key=='break'?kd:bd),pl,
+ nt:[`Уровень ${f0(L.p)} [${L.tf}] — ${lab(s)} (${s.toFixed(0)}/100): ${kinds}`,`Подтверждений БПУ: ${L.bpu.length}; ложных пробоев: ${L.fbs.length}; люфт ≈ ${f0(L.luft,1)}`,...(L.htf.length?['Совпадает с уровнем старшего ТФ: '+L.htf.join(', ')]:[]),...nt]}}
+function evalTF(d,all,tf){const n=d.length,P=d[n-1].c,atr=d[n-1].a,strong=all.filter(x=>x.score>=ST),med=all.filter(x=>x.score>=MD),
+pool=strong.length>=2?strong:(med.length?med:all),up=pool.filter(x=>x.p>P).sort((a,b)=>a.p-b.p),dn=pool.filter(x=>x.p<=P).sort((a,b)=>b.p-a.p),res=up[0],sup=dn[0];
+const near=all.filter(x=>x.score>=MD&&Math.abs(x.p-P)<=1.5*atr),f=x=>x.score-15*Math.abs(x.p-P)/atr;let L,eng=false;
+if(near.length){eng=true;L=near.reduce((a,b)=>f(b)>f(a)?b:a)}else L=[res,sup].filter(Boolean).sort((a,b)=>Math.abs(a.p-P)-Math.abs(b.p-P))[0];
+return{tf,d,P,atr,all,res,sup,at:res&&sup?res.p-sup.p:null,sc:L?scen(d,P,atr,L,eng,all,pool):null}}
+function analyze(D){const P={},raw={},R={};for(const t of TFS)P[t]=prep(D[t]);for(const t of TFS)raw[t]=build(P[t],t);applyHTF(raw,P);
+for(const t of TFS)R[t]=evalTF(P[t],combine(t,raw,P),t);return R}
+//ANALYSIS_END
+const $=s=>document.querySelector(s);let TF=localStorage.tf||'1h',R=null,FXD=null,busy=false;
+async function jget(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+async function kl(tf){for(const h of['https://api.binance.com','https://data-api.binance.vision']){try{const j=await jget(`${h}/api/v3/klines?symbol=BTCUSDT&interval=${tf}&limit=700`);return j.map(r=>({t:r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]}))}catch(e){}}throw new Error('Binance недоступен')}
+async function fxl(){try{const j=await jget('https://open.er-api.com/v6/latest/USD');return mk(j.rates.RUB,j.rates.KZT,'open.er-api.com')}catch(e){}
+try{const j=await jget('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');return mk(j.usd.rub,j.usd.kzt,'currency-api')}catch(e){}return null}
+const mk=(r,k,s)=>({ur:r,uk:k,rk:k/r,kr:r/k,ku:1/k,ru:1/r,s});
+function rgba(h,a){return `rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`}
+function chart(r){const cv=$('#cv'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=300;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+const N=Math.min(80,r.d.length),v=r.d.slice(-N),ex=12,pl=r.sc&&r.sc.pl,P=r.P;let hi=Math.max(...v.map(x=>x.h)),lo=Math.min(...v.map(x=>x.l));
+if(pl){hi=Math.max(hi,pl.hi);lo=Math.min(lo,pl.stop,pl.lo)}const pd=(hi-lo)*.06;hi+=pd;lo-=pd;
+const pw=W-58,bw=pw/(N+ex),X=i=>(i+.5)*bw,Y=p=>H-6-(p-lo)/(hi-lo)*(H-12);g.font='10px system-ui';g.textBaseline='middle';
+for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);g.strokeStyle='rgba(130,160,255,.08)';g.beginPath();g.moveTo(0,y);g.lineTo(pw,y);g.stroke();g.fillStyle='#8f9bc9';g.textAlign='left';g.fillText(f0(p),pw+5,y)}
+const pool=r.all.filter(x=>x.score>=MD),lv=[...pool.filter(x=>x.p>P).sort((a,b)=>a.p-b.p).slice(0,3),...pool.filter(x=>x.p<=P).sort((a,b)=>b.p-a.p).slice(0,3)].filter(x=>x.p<hi&&x.p>lo);
+for(const L of lv){const c=L.p>P?'#ff6f91':'#46e3a2';g.fillStyle=rgba(c,.13);g.fillRect(0,Y(L.p+L.luft),pw,Math.max(2,Y(L.p-L.luft)-Y(L.p+L.luft)));
+g.strokeStyle=rgba(c,.9);g.lineWidth=.8+L.score/45;g.setLineDash(L.score>=ST?[]:[2,4]);g.beginPath();g.moveTo(0,Y(L.p));g.lineTo(pw,Y(L.p));g.stroke();g.setLineDash([]);g.lineWidth=1;
+g.fillStyle=c;g.textAlign='right';g.fillText(`${f0(L.p)} · ${L.score.toFixed(0)} [${L.tf}]`,pw-4,Y(L.p)-7)}
+v.forEach((x,i)=>{const c=x.c>=x.o?'#46e3a2':'#ff6f91',xx=X(i);g.strokeStyle=c;g.beginPath();g.moveTo(xx,Y(x.h));g.lineTo(xx,Y(x.l));g.stroke();
+g.fillStyle=rgba(c,.6);const t=Y(Math.max(x.o,x.c)),h=Math.max(1,Math.abs(Y(x.o)-Y(x.c)));g.fillRect(xx-bw*.35,t,bw*.7,h);g.strokeRect(xx-bw*.35,t,bw*.7,h);
+if(x.para){g.fillStyle='#ffbf5e';g.beginPath();g.arc(xx,Y(x.h)-6,2.5,0,6.3);g.fill()}});
+const lx=X(N-1),ly=Y(P);g.strokeStyle='rgba(94,227,255,.5)';g.setLineDash([2,4]);
+for(const L of lv.slice().sort((a,b)=>Math.abs(a.p-P)-Math.abs(b.p-P)).slice(0,3)){g.beginPath();g.moveTo(lx,ly);g.lineTo(pw-60,Y(L.p));g.stroke();g.fillStyle='#5ee3ff';g.beginPath();g.arc(pw-60,Y(L.p),3,0,6.3);g.fill()}g.setLineDash([]);
+if(pl){const x1=X(N),x2=X(N+ex-2);g.fillStyle='rgba(154,140,255,.35)';g.fillRect(x1,Y(pl.hi),x2-x1,Math.max(2,Y(pl.lo)-Y(pl.hi)));g.strokeStyle='#9a8cff';g.strokeRect(x1,Y(pl.hi),x2-x1,Math.max(2,Y(pl.lo)-Y(pl.hi)));
+for(const[n,p,c]of[['стоп',pl.stop,'#ff6f91'],['цель',pl.target,'#46e3a2']])if(p<hi&&p>lo){g.strokeStyle=c;g.setLineDash([5,4]);g.beginPath();g.moveTo(x1,Y(p));g.lineTo(x2,Y(p));g.stroke();g.setLineDash([]);g.fillStyle=c;g.textAlign='right';g.fillText(n,x2,Y(p)-7)}}
+g.fillStyle='rgba(94,227,255,.2)';g.beginPath();g.arc(lx,ly,11,0,6.3);g.fill();g.fillStyle='#5ee3ff';g.beginPath();g.arc(lx,ly,4,0,6.3);g.fill();
+g.fillStyle='#5ee3ff';g.fillRect(pw+1,ly-8,56,16);g.fillStyle='#06101f';g.textAlign='left';g.fillText(f0(P),pw+5,ly)}
+function render(){if(!R)return;const r=R[TF],s=r.sc,P=R['1h'].P;
+$('#pr').innerHTML=f0(R[TF].P,2)+'<small>USDT</small>';const d=R['1d'].d,ch=(R['1d'].P/d[d.length-2].c-1)*100;
+$('#up').textContent=`${ch>=0?'+':''}${ch.toFixed(2)}% за сутки · обновлено ${new Date().toLocaleTimeString('ru-RU')}`;
+$('#tabs').innerHTML=TFS.map(t=>`<button class="${t==TF?'on':''}" data-t="${t}">${t=='1d'?'1D':t}</button>`).join('');
+let h='';if(s){const p=s.pl,dep=+localStorage.dep,rk=+localStorage.rk||1,pos=dep?dep*rk/100/(p.sd/p.hi*1):0;
+const bars=Object.entries(s.pr).map(([k,v])=>`<div class="pb"><span>${LBL[k].split(' —')[0]}</span><div class="bar"><i style="width:${v*100|0}%"></i></div><b>${v*100|0}%</b></div>`).join('');
+const gs=p.gs==null?'нет данных':p.gs>=8?'комфортно (≥ 8 стопов)':p.gs>=6?'достаточно (6–8)':'мало запаса (< 6 стопов)';
+h=`<div class="p"><div class="sh"><div><h2>${LBL[s.key]}</h2><div class="mu s">${STR[s.st]}</div></div><div class="cf"><b>${s.conf}%</b><span class="mu s">уверенность</span></div></div>${bars}
+<span class="d ${s.dir=='LONG'?'L':s.dir=='SHORT'?'S':'W'}">${s.dir=='LONG'?'Лонг':s.dir=='SHORT'?'Шорт':'Ждать'}</span></div>
+<div class="p"><h2>${p.cond?'Если сценарий реализуется · ':'План · '}${p.dir=='LONG'?'Лонг':'Шорт'}</h2>
+<div class="kv"><span>Зона входа с люфтом</span><b>${f0(p.lo)} – ${f0(p.hi)}</b></div>${p.far?`<div class="kv"><span>Дальний ретест</span><b>${f0(p.far[0])} – ${f0(p.far[1])}</b></div>`:''}
+<div class="kv"><span>Технический стоп</span><b>${f0(p.stop)} (${f0(p.sd,1)} п.)</b></div>${pos?`<div class="kv"><span>Позиция под стоп</span><b>${f0(pos)} $</b></div>`:''}
+<div class="kv"><span>Цель</span><b>${f0(p.target)}</b></div><div class="kv"><span>Запас хода</span><b>${f0(p.room)} · ${p.stops.toFixed(1)} стопов</b></div>
+<div class="kv"><span>ATR технический</span><b>${f0(r.at)}</b></div><div class="kv"><span>Глобальный канал</span><b>${gs}</b></div></div>
+<div class="p"><h2>Признаки</h2><ul>${s.nt.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+$('#sc').innerHTML=`<div class="col">${h}</div>`;
+const pool=r.all.filter(x=>x.score>=MD),row=(L,c)=>`<div class="lv ${c}"><div class="h"><b>${f0(L.p)}</b><span class="mu s">${lab(L.score)} · ${L.score.toFixed(0)} · [${L.tf}]</span></div><div class="bar"><i style="width:${L.score}%"></i></div>
+<div class="ch">${[...L.k].sort((a,b)=>KW[b]-KW[a]).map(k=>`<span>${KR[k]}</span>`).join('')}</div><div class="mu s">БПУ ${L.bpu.length} · ложных пробоев ${L.fbs.length} · люфт ≈ ${f0(L.luft,1)}</div></div>`;
+$('#lv').innerHTML=`<div class="p"><h2>Уровни</h2><h3>Сопротивления</h3>${pool.filter(x=>x.p>r.P).sort((a,b)=>a.p-b.p).slice(0,4).reverse().map(x=>row(x,'r')).join('')}<h3>Поддержки</h3>${pool.filter(x=>x.p<=r.P).sort((a,b)=>b.p-a.p).slice(0,4).map(x=>row(x,'u')).join('')}</div>`;
+const F=FXD;$('#fx').innerHTML=`<div class="p"><h2>Курсы валют</h2>`+(F?[['USD → RUB',F.ur.toFixed(2)+' ₽',`1 ₽ = ${F.ru.toFixed(5)} $`],['RUB → KZT',F.rk.toFixed(3)+' ₸',`1 ₸ = ${F.kr.toFixed(3)} ₽`],['KZT → USD',F.ku.toFixed(6)+' $',`1 $ = ${F.uk.toFixed(2)} ₸`]].map(x=>`<div class="fx"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')+`<div class="mu s">Источник: ${F.s}</div>`:'<div class="mu">Курсы недоступны</div>')+'</div>';
+chart(r)}
+async function load(){if(busy)return;busy=true;$('#rf').classList.add('sp');try{const[a,fx]=await Promise.all([Promise.all(TFS.map(kl)),fxl()]);const D={};TFS.forEach((t,i)=>D[t]=a[i]);R=analyze(D);FXD=fx||FXD;$('#er').style.display='none';render()}
+catch(e){$('#er').textContent='Нет данных: '+(e.message||'проверьте интернет');$('#er').style.display='block'}busy=false;$('#rf').classList.remove('sp')}
+$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){TF=t;localStorage.tf=t;render()}};$('#rf').onclick=load;
+for(const k of['dep','rk']){const i=$('#'+k);i.value=localStorage[k]||'';i.oninput=()=>{localStorage[k]=i.value;render()}}
+addEventListener('resize',()=>R&&chart(R[TF]));document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});setInterval(()=>{if(!document.hidden)load()},60000);load();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+(function(){const c=$('#nn'),x=c.getContext('2d'),red=matchMedia('(prefers-reduced-motion: reduce)').matches;let W,H,N=[],m={x:-999,y:-999};
+function sz(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);N=Array.from({length:Math.min(70,W*H/12000|0)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,p:Math.random()*6}))}
+addEventListener('resize',sz);addEventListener('touchmove',e=>{m={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+function f(t){x.clearRect(0,0,W,H);for(const n of N){if(!red){n.x=(n.x+n.vx+W)%W;n.y=(n.y+n.vy+H)%H}}
+for(let i=0;i<N.length;i++){const a=N[i];for(let j=i+1;j<N.length;j++){const b=N[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120){x.strokeStyle=`rgba(110,170,255,${(1-d/120)*.3})`;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+const d=Math.hypot(a.x-m.x,a.y-m.y);if(d<150){x.strokeStyle=`rgba(154,140,255,${(1-d/150)*.5})`;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(m.x,m.y);x.stroke()}}
+for(const n of N){const r=1.3*(1+.35*Math.sin(t/900+n.p));x.fillStyle='rgba(94,227,255,.75)';x.beginPath();x.arc(n.x,n.y,r,0,6.3);x.fill();x.fillStyle='rgba(94,227,255,.08)';x.beginPath();x.arc(n.x,n.y,r*4,0,6.3);x.fill()}
+if(!red)requestAnimationFrame(f)}sz();red?f(0):requestAnimationFrame(f)})();
+</script></body></html>
