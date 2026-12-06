@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#070b1a"><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2"><title>S13 · BTC/USDT</title>
 <style>
-:root{--cy:#d7ad62;--vi:#8d672d;--mint:#62c89a;--rose:#e47777;--amb:#d7ad62;--mu:#a49a87;--tx:#f0ece4;--line:rgba(215,173,98,.19);
+:root{--cy:#d7ad62;--vi:#8d672d;--mint:#16d97f;--rose:#ff3d4a;--amb:#d7ad62;--mu:#a49a87;--tx:#f0ece4;--line:rgba(215,173,98,.19);
 --f:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:radial-gradient(800px 520px at 0% -10%,rgba(130,88,31,.13),transparent 62%),radial-gradient(700px 500px at 100% 0%,rgba(215,173,98,.08),transparent 58%),#050505;
@@ -35,7 +35,7 @@ h2{font:700 16px var(--f);margin:0 0 4px}h3{font:500 12px var(--f);color:var(--m
 .pb{display:grid;grid-template-columns:118px 1fr 38px;gap:8px;align-items:center;font-size:12px;margin:8px 0}.pb b{text-align:right}
 .bar{height:7px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8d672d,#e3bd78)}
 .d{display:inline-block;padding:4px 14px;border-radius:10px;font-weight:700;font-size:13px;margin-top:4px}
-.L{background:rgba(98,200,154,.16);color:var(--mint)}.S{background:rgba(228,119,119,.16);color:var(--rose)}.W{background:rgba(215,173,98,.14);color:var(--amb)}
+.L{background:rgba(22,217,127,.16);color:var(--mint)}.S{background:rgba(255,61,74,.16);color:var(--rose)}.W{background:rgba(215,173,98,.14);color:var(--amb)}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(215,173,98,.12);font-size:13px}.kv:last-child{border:0}
 .kv span{color:var(--mu)}.kv b{text-align:right;overflow-wrap:anywhere}
 ul{margin:4px 0 0;padding-left:18px;color:#d9d2c3;font-size:13px}li{margin:4px 0}
@@ -47,7 +47,7 @@ ul{margin:4px 0 0;padding-left:18px;color:#d9d2c3;font-size:13px}li{margin:4px 0
 .fx span{color:var(--mu);font-size:12px}.fx b{font:700 15px var(--f);text-align:right}.fx small{grid-column:1/-1;text-align:right;color:var(--mu);font-size:12px}
 input{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:9px 10px;font-size:16px}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-#er{display:none;background:rgba(228,119,119,.15);color:var(--rose);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+#er{display:none;background:rgba(255,61,74,.15);color:var(--rose);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px}
 .ft{margin-top:18px;color:var(--mu);font-size:12px;text-align:center}
 </style></head><body><canvas id="nn"></canvas>
 <div class="w"><header><div><div class="brand-row"><img class="brand-icon" src="icon-180.png?v=2" alt="S13"><span class="mu s">S13 · торговля от уровней</span></div><div class="pr" id="pr">…</div><div class="mu s" id="up">Загрузка…</div></div>
@@ -196,16 +196,16 @@ if(pl){hi=Math.max(hi,pl.hi);lo=Math.min(lo,pl.stop,pl.lo)}const pd=(hi-lo)*.06;
 const pw=W-58,bw=pw/(N+ex),X=i=>(i+.5)*bw,Y=p=>H-6-(p-lo)/(hi-lo)*(H-12);g.font='10px ui-monospace,Menlo,Consolas,monospace';g.textBaseline='middle';
 for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);g.strokeStyle='rgba(215,173,98,.08)';g.beginPath();g.moveTo(0,y);g.lineTo(pw,y);g.stroke();g.fillStyle='#a49a87';g.textAlign='left';g.fillText(f0(p),pw+5,y)}
 const pool=r.all.filter(x=>x.score>=MD),lv=[...pool.filter(x=>x.p>P).sort((a,b)=>a.p-b.p).slice(0,3),...pool.filter(x=>x.p<=P).sort((a,b)=>b.p-a.p).slice(0,3)].filter(x=>x.p<hi&&x.p>lo);
-for(const L of lv){const c=L.p>P?'#e47777':'#62c89a';g.fillStyle=rgba(c,.13);g.fillRect(0,Y(L.p+L.luft),pw,Math.max(2,Y(L.p-L.luft)-Y(L.p+L.luft)));
+for(const L of lv){const c=L.p>P?'#ff3d4a':'#16d97f';g.fillStyle=rgba(c,.13);g.fillRect(0,Y(L.p+L.luft),pw,Math.max(2,Y(L.p-L.luft)-Y(L.p+L.luft)));
 g.strokeStyle=rgba(c,.9);g.lineWidth=.8+L.score/45;g.setLineDash(L.score>=ST?[]:[2,4]);g.beginPath();g.moveTo(0,Y(L.p));g.lineTo(pw,Y(L.p));g.stroke();g.setLineDash([]);g.lineWidth=1;
 g.fillStyle=c;g.textAlign='right';g.fillText(`${f0(L.p)} · ${L.score.toFixed(0)} [${L.tf}]`,pw-4,Y(L.p)-7)}
-v.forEach((x,i)=>{const c=x.c>=x.o?'#62c89a':'#e47777',xx=X(i);g.strokeStyle=c;g.beginPath();g.moveTo(xx,Y(x.h));g.lineTo(xx,Y(x.l));g.stroke();
-g.fillStyle=rgba(c,.6);const t=Y(Math.max(x.o,x.c)),h=Math.max(1,Math.abs(Y(x.o)-Y(x.c)));g.fillRect(xx-bw*.35,t,bw*.7,h);g.strokeRect(xx-bw*.35,t,bw*.7,h);
+v.forEach((x,i)=>{const c=x.c>=x.o?'#16d97f':'#ff3d4a',xx=X(i);g.strokeStyle=c;g.beginPath();g.moveTo(xx,Y(x.h));g.lineTo(xx,Y(x.l));g.stroke();
+g.fillStyle=rgba(c,.85);const t=Y(Math.max(x.o,x.c)),h=Math.max(1,Math.abs(Y(x.o)-Y(x.c)));g.fillRect(xx-bw*.35,t,bw*.7,h);g.strokeRect(xx-bw*.35,t,bw*.7,h);
 if(x.para){g.fillStyle='#f0d49a';g.beginPath();g.arc(xx,Y(x.h)-6,2.5,0,6.3);g.fill()}});
 const lx=X(N-1),ly=Y(P);g.strokeStyle='rgba(215,173,98,.55)';g.setLineDash([2,4]);
 for(const L of lv.slice().sort((a,b)=>Math.abs(a.p-P)-Math.abs(b.p-P)).slice(0,3)){g.beginPath();g.moveTo(lx,ly);g.lineTo(pw-60,Y(L.p));g.stroke();g.fillStyle='#d7ad62';g.beginPath();g.arc(pw-60,Y(L.p),3,0,6.3);g.fill()}g.setLineDash([]);
 if(pl){const x1=X(N),x2=X(N+ex-2);g.fillStyle='rgba(215,173,98,.28)';g.fillRect(x1,Y(pl.hi),x2-x1,Math.max(2,Y(pl.lo)-Y(pl.hi)));g.strokeStyle='#d7ad62';g.strokeRect(x1,Y(pl.hi),x2-x1,Math.max(2,Y(pl.lo)-Y(pl.hi)));
-for(const[n,p,c]of[['стоп',pl.stop,'#e47777'],['цель',pl.target,'#62c89a']])if(p<hi&&p>lo){g.strokeStyle=c;g.setLineDash([5,4]);g.beginPath();g.moveTo(x1,Y(p));g.lineTo(x2,Y(p));g.stroke();g.setLineDash([]);g.fillStyle=c;g.textAlign='right';g.fillText(n,x2,Y(p)-7)}}
+for(const[n,p,c]of[['стоп',pl.stop,'#ff3d4a'],['цель',pl.target,'#16d97f']])if(p<hi&&p>lo){g.strokeStyle=c;g.setLineDash([5,4]);g.beginPath();g.moveTo(x1,Y(p));g.lineTo(x2,Y(p));g.stroke();g.setLineDash([]);g.fillStyle=c;g.textAlign='right';g.fillText(n,x2,Y(p)-7)}}
 g.fillStyle='rgba(215,173,98,.22)';g.beginPath();g.arc(lx,ly,11,0,6.3);g.fill();g.fillStyle='#d7ad62';g.beginPath();g.arc(lx,ly,4,0,6.3);g.fill();
 g.fillStyle='#d7ad62';g.fillRect(pw+1,ly-8,56,16);g.fillStyle='#100d08';g.textAlign='left';g.fillText(f0(P),pw+5,ly)}
 function render(){if(!R)return;const r=R[TF],s=r.sc,P=R['1h'].P;
