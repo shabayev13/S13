@@ -68,13 +68,14 @@ details details{margin:6px 0 6px 8px}details>a.tr{padding-left:6px;padding-right
 .sh>.chip2{align-self:flex-start}
 .kv .up,.kv b.up{color:var(--mint)}.kv .dn,.kv b.dn{color:var(--rose)}
 .M{background:rgba(164,154,135,.16);color:var(--mu)}
+.cf span{white-space:nowrap}
 </style></head><body><canvas id="nn"></canvas>
 <div class="w" id="mv"><header><div><div class="brand-row"><img class="brand-icon" src="icon-180.png?v=2" alt="S13"><span class="mu s">S13 · торговля от уровней</span></div><div class="pr" id="pr">…</div><div class="mu s" id="up">Загрузка…</div></div>
 <button id="rf" aria-label="Обновить">↻</button></header>
 <nav id="tabs"></nav><div id="er"></div><div id="bal"></div>
 <div class="g"><div class="col"><div class="p c"><canvas id="cv"></canvas></div><div id="sc"></div><div id="lv"></div></div>
 <aside class="col"><div id="fx"></div><div class="p"><h2>Риск</h2><div class="f2"><label class="mu s">Стартовый баланс, $<input id="dep" type="number" inputmode="decimal" placeholder="1000"></label>
-<label class="mu s">Риск, %<input id="rk" type="number" inputmode="decimal" placeholder="1"></label></div></div><div id="stats"></div></aside></div>
+<label class="mu s">Риск, %<input id="rk" type="number" inputmode="decimal" placeholder="1"></label></div><label class="mu s" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="ln" type="checkbox" style="width:auto"> Обучение отсеивает слабые сигналы</label></div><div id="stats"></div></aside></div>
 <p class="ft">Аналитика по формализованной логике S13 Trading. Не является инвестиционной рекомендацией.</p></div>
 <div class="w" id="dv" hidden></div>
 <script>
@@ -182,6 +183,39 @@ const mkSnap=(d,i)=>d.slice(Math.max(0,i-23),i+1).map(c=>[c.t,rd(c.o,1),rd(c.h,1
 function mkWhy(r,s){const L=s.L,p=s.pl;return{key:s.key,label:LBL[s.key],conf:s.conf,pr:{bounce:rd(s.pr.bounce,3),break:rd(s.pr.break,3),acc:rd(s.pr.acc,3)},st:s.st,mode:p.mode,cond:!!p.cond,P:rd(r.P),atr:rd(r.atr),
  lvl:{p:rd(L.p),tf:L.tf,score:rd(L.score,0),k:[...L.k],bpu:L.bpu.length,fbs:L.fbs.length,luft:rd(L.luft,1),htf:L.htf},
  nt:s.nt.slice(2+(L.htf.length?1:0)),gs:p.gs==null?null:rd(p.gs,1),room:rd(p.room),stops:rd(p.stops,1)}}
+/* ── обучение: каждая закрытая сделка (цель/стоп) пополняет статистику признаков; из неё считается оценка новых сигналов ── */
+const LEARN_MIN=10,FILTER_MIN=15,LN_ON=()=>localStorage.ln!=='0';
+const STS={far:'цена далеко от уровня',approach:'подход к уровню',touch:'касание уровня',fb_pending:'ложный пробой формируется',fb_done:'ложный пробой завершён',breakout:'пробой закреплён'};
+function feats(x,w){const d=Math.abs(x.entry-x.stop),rr=d>0?Math.abs(x.target-x.entry)/d:0,f=['ТФ '+nmT(x.tf),x.dir==='LONG'?'Лонг':'Шорт',rr<1.5?'R:R ниже 1.5':rr<3?'R:R 1.5–3':'R:R от 3'];
+ if(w&&w.lvl){f.push({bounce:'Сценарий: отбой',retest:'Сценарий: ретест',break:'Сценарий: пробой'}[w.mode]||'Сценарий: другой',w.lvl.score>=65?'Уровень очень сильный':w.lvl.score>=45?'Уровень сильный':'Уровень средний');
+  w.lvl.k.forEach(k=>f.push('Уровень: '+KR[k]));if(w.lvl.htf.length)f.push('Подтверждён старшим ТФ');
+  f.push(w.conf>=65?'Уверенность от 65%':w.conf>=50?'Уверенность 50–65%':'Уверенность ниже 50%');
+  const sa=w.atr>0?d/w.atr:0;f.push(sa<.35?'Стоп ближе 0.35 ATR':sa<.6?'Стоп 0.35–0.6 ATR':'Стоп дальше 0.6 ATR');if(STS[w.st])f.push('Цена: '+STS[w.st])}
+ return f}
+function learnStats(T,skipId){const fin=T.filter(x=>isFin(x)&&x.id!==skipId),n=fin.length,wn=fin.filter(x=>x.status==='win').length,p0=(wn+1)/(n+2),map=new Map();
+ for(const x of fin)for(const k of feats(x,x.why)){const m=map.get(k)||{n:0,w:0};m.n++;if(x.status==='win')m.w++;map.set(k,m)}
+ return{n,wn,p0,map}}
+function predict(L,f){const lg=p=>Math.log(p/(1-p)),A=6;let t=0;const parts=f.map(k=>{const m=L.map.get(k)||{n:0,w:0},pk=(m.w+A*L.p0)/(m.n+A),d=lg(pk)-lg(L.p0);t+=d;return{k,n:m.n,w:m.w,d}});
+ return{P:1/(1+Math.exp(-(lg(L.p0)+t/Math.sqrt(f.length)))),parts}}
+const evOf=(P,rr)=>P*rr-(1-P),fR=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+' R';
+function noteSkip(key){try{const o=JSON.parse(localStorage.getItem('s13_skipped')||'{"n":0,"ids":[]}');if(!o.ids.includes(key)){o.ids.push(key);o.n++;o.ids=o.ids.slice(-300);localStorage.setItem('s13_skipped',JSON.stringify(o))}}catch(e){}}
+const skippedN=()=>{try{return JSON.parse(localStorage.getItem('s13_skipped')||'{}').n||0}catch(e){return 0}};
+function expKv(r,s){const L=learnStats(readHistory()),p=s.pl;
+ if(L.n<LEARN_MIN)return `<div class="kv"><span>Опыт приложения</span><b>копится: ${L.n} из ${LEARN_MIN} сделок</b></div>`;
+ const mid=(p.lo+p.hi)/2,rec={tf:r.tf,dir:p.dir,entry:mid,stop:p.stop,target:p.target},rr=Math.abs(p.target-mid)/Math.abs(mid-p.stop),pr=predict(L,feats(rec,mkWhy(r,s))),ev=evOf(pr.P,rr);
+ return `<div class="kv"><span>Опыт приложения</span><b class="${ev>=0?'up':'dn'}">${Math.round(pr.P*100)}% · ${fR(ev)}</b></div>`}
+function learnHTML(x,E){const L=learnStats(E.T,x.id);
+ if(L.n<LEARN_MIN)return `<div class="p"><h2>Опыт приложения</h2><div class="mu s">Закрытых сделок пока ${L.n} из ${LEARN_MIN}. Когда накопится достаточно, здесь появится оценка по похожим сделкам.</div></div>`;
+ const pr=predict(L,feats(x,x.why)),ev=evOf(pr.P,x.rr),parts=pr.parts.filter(p=>p.n>0).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,6);
+ return `<div class="p"><div class="sh"><div><h2>Опыт приложения</h2><div class="mu s">По ${L.n} закрытым сделкам, без учёта этой</div></div><div class="cf"><b>${Math.round(pr.P*100)}%</b><span class="mu s">шанс цели</span></div></div>
+ <div class="kv"><span>Ожидание на сделку</span><b class="${ev>=0?'up':'dn'}">${fR(ev)}</b></div><div class="kv"><span>Средний результат приложения</span><b>${Math.round(L.p0*100)}% целей</b></div>
+ <h3>Что повлияло на оценку</h3>${parts.map(p=>`<div class="kv"><span>${p.k}</span><b class="${p.d>=0?'up':'dn'}">${Math.round(p.w/p.n*100)}% (${p.w}/${p.n})</b></div>`).join('')||'<div class="mu s">Похожих сделок пока нет.</div>'}
+ <div class="mu s" style="margin-top:6px">Оценка осторожная: мало сделок — она близка к среднему. «Ожидание» в R: +1 R — прибыль, равная риску.</div></div>`}
+function learnBlock(hs){const L=learnStats(hs),on=LN_ON();
+ let body;if(L.n<LEARN_MIN)body=`<div class="mu s">Накоплено ${L.n} из ${LEARN_MIN} закрытых сделок. После ${LEARN_MIN} приложение начнёт оценивать сигналы по опыту, после ${FILTER_MIN} — отсеивать слабые.</div>`;
+ else{const arr=[...L.map.entries()].filter(([k,m])=>m.n>=4).map(([k,m])=>({k,n:m.n,w:m.w,r:(m.w+6*L.p0)/(m.n+6)})).sort((a,b)=>b.r-a.r),row=a=>`<div class="kv"><span>${a.k}</span><b>${Math.round(a.w/a.n*100)}% (${a.w}/${a.n})</b></div>`;
+  body=`<div class="kv"><span>Средний результат</span><b>${Math.round(L.p0*100)}% целей · ${L.n} сделок</b></div>${arr.length?`<h3>Работает лучше</h3>${arr.slice(0,3).map(row).join('')}<h3>Работает хуже</h3>${arr.slice(-3).reverse().map(row).join('')}`:'<div class="mu s">Признаков с 4+ сделками пока нет.</div>'}`}
+ return `<h3>Обучение · ${on?'включено':'выключено'}</h3>${body}<div class="kv"><span>Пропущено по опыту</span><b>${skippedN()}</b></div>`}
 const PEND_BARS={'15m':32,'1h':24,'4h':12,'1d':6},BAR_MS={'15m':9e5,'1h':36e5,'4h':144e5,'1d':864e5};
 /* Автоотмена ордера, который ждёт входа. Очень сильные уровни (подтверждены старшим ТФ) живут дольше и не отменяются из-за ухода цены. */
 function cancelReason(it,age){
@@ -219,6 +253,8 @@ function updateForecastHistory(){
   if(history.some(x=>x.id===id))continue;
   if(history.some(x=>x.tf===tf&&x.dir===s.dir&&(x.status==='pending'||x.status==='open')&&Math.abs((x.lo+x.hi)/2-mid)/mid<.001))continue; // тот же сигнал уже отслеживается
   if(history.some(x=>x.status==='cancelled'&&x.tf===tf&&x.dir===s.dir&&Math.abs((x.lo+x.hi)/2-mid)/mid<.002&&x.cancelledAt>c.t-PEND_BARS[tf]*BAR_MS[tf]))continue; // идею только что сняли — не создаём заново
+  if(LN_ON()){const Ls=learnStats(history);if(Ls.n>=FILTER_MIN){const rec={tf,dir:s.dir,entry:mid,stop:pl.stop,target:pl.target},rr=Math.abs(rec.target-mid)/Math.abs(mid-pl.stop),pr=predict(Ls,feats(rec,mkWhy(r,s)));
+   if(evOf(pr.P,rr)<0){noteSkip(tf+s.dir+Math.round(mid));continue}}}   // по опыту такие сигналы убыточны — не создаём
   history.push({id,tf,time:c.t,dir:s.dir,entry:mid,lo:pl.lo,hi:pl.hi,stop:pl.stop,target:pl.target,confidence:s.conf,status:'pending',why:mkWhy(r,s),snap:mkSnap(r.d,r.d.length-1)})}
  for(const it of history)if(!it.snap){const d=R[it.tf]?.d||[],i=d.findIndex(c=>c.t===it.time);if(i>=0)it.snap=mkSnap(d,i)}   // дозаполняем свечи у старых записей
  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-500)))}catch(e){}}
@@ -281,7 +317,7 @@ function renderStats(){const E=econ(readHistory()),hs=E.T,fin=hs.filter(isFin),w
  <div class="kv"><span>Отслеживается сейчас</span><b>${live}</b></div>
  <div class="kv"><span>Отменено автоматически</span><b>${hs.filter(x=>x.status==='cancelled').length}</b></div>
  ${fin.length&&fin.length<30?'<div class="mu s">Выборка мала (меньше 30 сделок) — процент ненадёжен.</div>':''}
- <h3>По таймфреймам</h3>${rows}<h3>Сделки · нажмите, чтобы открыть подробности</h3>${recent.map(rowHTML).join('')||'<div class="mu s">История заполнится по мере появления сигналов.</div>'}${archBlock}
+ <h3>По таймфреймам</h3>${rows}${learnBlock(hs)}<h3>Сделки · нажмите, чтобы открыть подробности</h3>${recent.map(rowHTML).join('')||'<div class="mu s">История заполнится по мере появления сигналов.</div>'}${archBlock}
  <div class="mu s" style="margin-top:8px">Хранится в этом приложении на устройстве. Если удалить иконку с экрана, история пропадёт.</div></div>`)}
 
 /* ── страница сделки ── */
@@ -350,7 +386,7 @@ function renderDetail(){const E=econ(readHistory()),x=E.map.get(DETAIL);
   ${kv('Сигнал',fT(x.time,1))}${kv('Вход',x.openedAt?fT(x.openedAt,1):'—')}${kv('Закрытие',x.closedAt&&x.openedAt?fT(x.closedAt,1):'—')}${x.status==='cancelled'?kv('Отмена',fT(x.cancelledAt,1)):''}${x.closedAt&&x.openedAt?kv('Длительность',fD(x.closedAt-x.openedAt)):''}
   ${x.rr<1.5?'<div class="warn">Соотношение риск/прибыль ниже 1 : 1.5 — до цели небольшой запас хода.</div>':''}
   <div class="mu s" style="margin-top:6px">Вход считается по середине зоны. Расчёт без комиссий.</div></div>
- <div class="p why"><h2>Почему сделка совершена</h2>${whyHTML(x)}</div></div>`);
+ <div class="p why"><h2>Почему сделка совершена</h2>${whyHTML(x)}</div>${learnHTML(x,E)}</div>`);
  drawTrade(x)}
 function route(){const m=location.hash.match(/^#t=(.+)$/),id=m?decodeURIComponent(m[1]):null;
  if(id){if(!DETAIL)SY=scrollY;DETAIL=id;$('#mv').hidden=true;$('#dv').hidden=false;renderDetail();scrollTo(0,0)}
@@ -394,7 +430,7 @@ h=`<div class="p"><div class="sh"><div><h2>${LBL[s.key]}</h2><div class="mu s">$
 <div class="kv"><span>Зона входа с люфтом</span><b>${f0(p.lo)} – ${f0(p.hi)}</b></div>${p.far?`<div class="kv"><span>Дальний ретест</span><b>${f0(p.far[0])} – ${f0(p.far[1])}</b></div>`:''}
 <div class="kv"><span>Технический стоп</span><b>${f0(p.stop)} (${f0(p.sd,1)} п.)</b></div>${pos?`<div class="kv"><span>Позиция под стоп</span><b>${f0(pos)} $</b></div>`:''}
 <div class="kv"><span>Цель</span><b>${f0(p.target)}</b></div><div class="kv"><span>Запас хода</span><b>${f0(p.room)} · ${p.stops.toFixed(1)} стопов</b></div>
-<div class="kv"><span>ATR технический</span><b>${f0(r.at)}</b></div><div class="kv"><span>Глобальный канал</span><b>${gs}</b></div></div>
+<div class="kv"><span>ATR технический</span><b>${f0(r.at)}</b></div>${expKv(r,s)}<div class="kv"><span>Глобальный канал</span><b>${gs}</b></div></div>
 <div class="p"><h2>Признаки</h2><ul>${s.nt.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
 $('#sc').innerHTML=`<div class="col">${h}</div>`;
 const pool=r.all.filter(x=>x.score>=MD),row=(L,c)=>`<div class="lv ${c}"><div class="h"><b>${f0(L.p)}</b><span class="mu s">${lab(L.score)} · ${L.score.toFixed(0)} · [${L.tf}]</span></div><div class="bar"><i style="width:${L.score}%"></i></div>
@@ -406,7 +442,7 @@ async function load(){if(busy)return;busy=true;$('#rf').classList.add('sp');try{
 catch(e){$('#er').textContent='Нет данных: '+(e.message||'проверьте интернет');$('#er').style.display='block'}busy=false;$('#rf').classList.remove('sp')}
 $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){TF=t;localStorage.tf=t;render()}};$('#rf').onclick=load;
 for(const k of['dep','rk']){const i=$('#'+k);i.value=localStorage[k]||'';i.oninput=()=>{localStorage[k]=i.value;R?render():refresh()}}
-addEventListener('resize',()=>{if(R&&!DETAIL)chart(R[TF]);refresh()});addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});setInterval(()=>{if(!document.hidden)load()},60000);refresh();route();load();
+addEventListener('resize',()=>{if(R&&!DETAIL)chart(R[TF]);refresh()});addEventListener('hashchange',route);{const c=$('#ln');c.checked=LN_ON();c.onchange=()=>{localStorage.ln=c.checked?'1':'0';R?render():refresh()}}document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});setInterval(()=>{if(!document.hidden)load()},60000);refresh();route();load();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 (function(){const c=$('#nn'),x=c.getContext('2d'),red=matchMedia('(prefers-reduced-motion: reduce)').matches;let W,H,N=[],m={x:-999,y:-999};
 function sz(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);N=Array.from({length:Math.min(70,W*H/12000|0)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,p:Math.random()*6}))}
