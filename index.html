@@ -4,6 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="S13">
 <meta name="theme-color" content="#070b1a"><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2"><title>S13 · BTC/USDT</title>
+<script async src="https://cdn.jsdelivr.net/npm/lightweight-charts@5/dist/lightweight-charts.standalone.production.js" onload="window.lwcReady&&lwcReady()"></script>
 <style>
 :root{--cy:#d7ad62;--vi:#8d672d;--mint:#16d97f;--rose:#ff3d4a;--amb:#d7ad62;--mu:#a49a87;--tx:#f0ece4;--line:rgba(215,173,98,.19);
 --f:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
@@ -69,20 +70,49 @@ details details{margin:6px 0 6px 8px}details>a.tr{padding-left:6px;padding-right
 .kv .up,.kv b.up{color:var(--mint)}.kv .dn,.kv b.dn{color:var(--rose)}
 .M{background:rgba(164,154,135,.16);color:var(--mu)}
 .cf span{white-space:nowrap}
+.p.c.tvp{padding:0;overflow:hidden;background:#131722;border-color:#2a2e39}
+.tvbar{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid #2a2e39}
+.tvb{display:flex;gap:4px;flex-wrap:wrap}.tvb button{background:#1e222d;border:1px solid #2a2e39;color:#b2b5be;border-radius:6px;padding:5px 8px;font:600 12px var(--f)}
+.tvb button.on{color:#d7ad62;border-color:rgba(215,173,98,.55)}
+#tvw{position:relative;height:430px}#tv{position:absolute;inset:0}
+#obc{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+#lg{position:absolute;left:8px;top:6px;right:70px;z-index:4;pointer-events:none;font:11px/1.45 -apple-system,BlinkMacSystemFont,Roboto,sans-serif;color:#d1d4dc;text-shadow:0 0 4px #131722,0 0 2px #131722}
+#lg b{font-weight:600}
+.p.c.tvp.fs{position:fixed;inset:0;z-index:60;border-radius:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tvp.fs #tvw{flex:1;height:auto}
+@media(min-width:900px){#tvw{height:520px}}
+.seg{display:flex;gap:4px;margin:8px 0;padding:3px;border:1px solid var(--line);border-radius:10px}
+.seg button{flex:1;border:0;background:none;color:var(--mu);font:600 11px var(--f);padding:6px 2px;border-radius:7px}.seg button.on{background:rgba(215,173,98,.16);color:var(--cy)}
+.ib{height:6px;border-radius:6px;background:rgba(242,54,69,.6);overflow:hidden;margin:2px 0 6px}.ib i{display:block;height:100%;background:#089981}
+.wl{padding:7px 10px;border-left:3px solid;border-radius:4px 10px 10px 4px;background:rgba(255,255,255,.03);margin:5px 0}
+.wl.ask{border-color:var(--rose)}.wl.bid{border-color:var(--mint)}
+.wl .h{display:flex;justify-content:space-between;gap:8px;font-size:13px}.wl .h span{color:#d9d2c3;font-size:12px}
+.mid{text-align:center;font-size:11px;color:var(--cy);margin:6px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:3px 0}
+.lvc{color:var(--cy)}
+.tvbar{flex-wrap:wrap}
+#csel{background:#1e222d;border:1px solid #2a2e39;color:#d7ad62;border-radius:6px;padding:5px 6px;font:600 12px var(--f);max-width:130px}
+.xcs{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+.xc{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mu);border-radius:99px;padding:5px 10px;font:600 11px var(--f)}
+.xc.on{color:var(--tx);border-color:rgba(215,173,98,.5)}
+.xc::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#555;margin-right:6px;vertical-align:1px}
+.xc.on.ok::before{background:var(--mint)}.xc.on.err::before{background:var(--rose)}
+.wl .ex{font-size:11px;color:#cdbf9f;margin-top:2px}
+.wt{display:grid;grid-template-columns:1fr 70px 52px;gap:4px 8px;font-size:12px;margin:6px 0}.wt span{color:var(--mu)}.wt b{text-align:right}.wt .hd{color:var(--mu);font-weight:500;font-size:11px}
+.wt .best{color:var(--cy)}
 </style></head><body><canvas id="nn"></canvas>
 <div class="w" id="mv"><header><div><div class="brand-row"><img class="brand-icon" src="icon-180.png?v=2" alt="S13"><span class="mu s">S13 · торговля от уровней</span></div><div class="pr" id="pr">…</div><div class="mu s" id="up">Загрузка…</div></div>
 <button id="rf" aria-label="Обновить">↻</button></header>
 <nav id="tabs"></nav><div id="er"></div><div id="bal"></div>
-<div class="g"><div class="col"><div class="p c"><canvas id="cv"></canvas></div><div id="sc"></div><div id="lv"></div></div>
-<aside class="col"><div id="fx"></div><div class="p"><h2>Риск</h2><div class="f2"><label class="mu s">Стартовый баланс, $<input id="dep" type="number" inputmode="decimal" placeholder="1000"></label>
-<label class="mu s">Риск, %<input id="rk" type="number" inputmode="decimal" placeholder="1"></label></div><label class="mu s" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="ln" type="checkbox" style="width:auto"> Обучение отсеивает слабые сигналы</label></div><div id="stats"></div></aside></div>
+<div class="g"><div class="col"><div class="p c tvp" id="tvp"><div class="tvbar"><span class="tvb" id="tvtf"></span><span class="tvb"><select id="csel" aria-label="Биржа свечей"></select><button id="obt">Стакан</button><button id="fsb" aria-label="Во весь экран">⤢</button></span></div><div id="tvw"><div id="tv"></div><canvas id="obc"></canvas><div id="lg"></div></div><canvas id="cv" hidden></canvas></div><div id="sc"></div><div id="lv"></div></div>
+<aside class="col"><div id="obp"></div><div id="fx"></div><div class="p"><h2>Риск</h2><div class="f2"><label class="mu s">Стартовый баланс, $<input id="dep" type="number" inputmode="decimal" placeholder="1000"></label>
+<label class="mu s">Риск, %<input id="rk" type="number" inputmode="decimal" placeholder="1"></label></div><label class="mu s" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="ln" type="checkbox" style="width:auto"> Обучение отсеивает слабые сигналы</label></div><div id="stats"></div><div id="wo"></div></aside></div>
 <p class="ft">Аналитика по формализованной логике S13 Trading. Не является инвестиционной рекомендацией.</p></div>
 <div class="w" id="dv" hidden></div>
 <script>
 //ANALYSIS_START
 const TFS=['15m','1h','4h','1d'],RK={'15m':0,'1h':1,'4h':2,'1d':3},TFB=[0,4,10,16],HB=[0,6,12,18];
-const KW={trend_break:28,limit:22,paranormal:16,consolidation:12,false_break:10,mirror:8,pullback:6,extremum:3};
-const KR={trend_break:'излом тренда',limit:'лимитный игрок',paranormal:'паранормальный бар',consolidation:'проторговка',false_break:'ложный пробой',mirror:'зеркальный',pullback:'откатный бар',extremum:'экстремум'};
+const KW={trend_break:28,limit:22,book:14,paranormal:16,consolidation:12,false_break:10,mirror:8,pullback:6,extremum:3};
+const KR={trend_break:'излом тренда',limit:'лимитный игрок',book:'заявка в стакане',paranormal:'паранормальный бар',consolidation:'проторговка',false_break:'ложный пробой',mirror:'зеркальный',pullback:'откатный бар',extremum:'экстремум'};
 const VS=65,ST=45,MD=28,sgn=Math.sign;
 const f0=(x,d=0)=>x==null||isNaN(x)?'—':x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
 const lab=s=>s>=VS?'очень сильный':s>=ST?'сильный':s>=MD?'средний':'слабый';
@@ -138,9 +168,10 @@ const s=d.slice(-14).map(x=>sgn(x.c-p)),sd=s[s.length-1]||1;let m=0;for(let i=s.
 if(m>=4&&m<s.length)return['breakout',{side:sd,m}];const z=L.luft+.1*d[n-1].a,x=d[n-1];return[x.l<=p+z&&x.h>=p-z?'touch':'approach']}
 const STR={far:'цена в канале между сильными уровнями',approach:'подход к уровню',touch:'касание — цена в зоне уровня (с люфтом)',fb_pending:'формируется ложный пробой — ждём возврата',fb_done:'ложный пробой завершён — цена вернулась',breakout:'уровень пробит и закреплён — ждём ретест'};
 const LBL={bounce:'Отбой от уровня',break:'Пробой уровня',acc:'Набор позиции — ждать лимитного игрока'};
+let PLAN_TF=null,WOCAP={};  /* WOCAP[tf] = макс. тейк в R, найденный работой над ошибками */
 function plan(dir,L,mode,pool,all,atr,P){const p=L.p,lf=L.luft,sd=lf+.25*atr,lg=dir=='LONG',stop=lg?p-sd:p+sd,o={dir,mode,lo:p-lf,hi:p+lf,stop,sd,far:null};
 if(mode!='bounce')o.far=lg?[p+lf,p+lf+.5*atr]:[p-lf-.5*atr,p-lf];
-const T=nextL(pool,p,dir,.5*atr);o.target=T?(lg?T.p-T.luft:T.p+T.luft):(lg?p+3*atr:p-3*atr);o.room=Math.abs(o.target-p);o.stops=o.room/sd;
+const T=nextL(pool,p,dir,.5*atr);o.target=T?(lg?T.p-T.luft:T.p+T.luft):(lg?p+3*atr:p-3*atr);{const k=WOCAP[PLAN_TF];if(k){const ct=lg?p+k*sd:p-k*sd;if(lg?ct<o.target:ct>o.target){o.lvlT=o.target;o.target=ct;o.capped=k}}}o.room=Math.abs(o.target-p);o.stops=o.room/sd;
 const g=all.filter(x=>(x.tf=='4h'||x.tf=='1d')&&x.score>=ST),u=g.filter(x=>x.p>P).map(x=>x.p).sort((a,b)=>a-b),w=g.filter(x=>x.p<=P).map(x=>x.p).sort((a,b)=>b-a);
 o.gs=u.length&&w.length?(u[0]-w[0])/sd:null;return o}
 function scen(d,P,atr,L,eng,all,pool){const opp=x=>x=='LONG'?'SHORT':'LONG',[st,inf]=eng?lstate(d,L,atr):['far'];let bd,kd;
@@ -148,6 +179,7 @@ if(st=='fb_pending'||st=='fb_done'){bd=inf.home>0?'LONG':'SHORT';kd=opp(bd)}else
 const sd=L.luft+.25*atr,nb=nextL(pool,L.p,kd,.5*atr),rb=nb?Math.abs(nb.p-L.p)/sd:10,s=L.score,nt=[];let b=20+.5*s,k=20+.5*(100-s),a=10;
 if(st=='fb_done'){b+=25;k-=8;nt.push('Сильный уровень + завершённый ложный пробой → высокая вероятность отбоя')}else if(st=='fb_pending'){b+=15;nt.push('Ложный пробой формируется: подтверждением станет возврат за уровень')}
 if(L.k.has('limit')){b+=12;a-=3;nt.push('На уровне проявлялся лимитный игрок: хвосты бились в одну точку')}
+if(L.k.has('book')){const w=L.wall;b+=10;a-=4;nt.push(`В стакане на уровне стоит лимитная заявка на ${w.side=='bid'?'покупку':'продажу'}: ${f0(w.q,1)} BTC (≈ $${f0(w.usd/1e6,1)} млн), держится ${Math.max(1,Math.round(w.age/6e4))} мин`)}
 if(L.k.has('consolidation')&&!L.k.has('limit')){a+=25;b-=5;nt.push('Уровень проторговывается — ждать проявления лимитного игрока')}
 if(L.bpu.length>=4&&!L.k.has('limit')){k+=8;nt.push('Много касаний без лимитного игрока — уровень «пилят»')}
 if(rb>=8&&s<ST){k+=12;nt.push('Слабый уровень + большой запас хода за ним → выше шанс пробоя')}else if(rb<4){k-=10;b+=5;nt.push('За уровнем мало запаса хода — пробой менее привлекателен')}
@@ -158,12 +190,15 @@ if(key=='break')pl=plan(kd,L,st=='breakout'?'retest':'break',pool,all,atr,P);els
 pl.cond=key=='acc';const kinds=[...L.k].sort((x,y)=>KW[y]-KW[x]).map(x=>KR[x]).join(', ');
 return{key,pr,conf,st,L,dir:key=='acc'?null:(key=='break'?kd:bd),pl,
  nt:[`Уровень ${f0(L.p)} [${L.tf}] — ${lab(s)} (${s.toFixed(0)}/100): ${kinds}`,`Подтверждений БПУ: ${L.bpu.length}; ложных пробоев: ${L.fbs.length}; люфт ≈ ${f0(L.luft,1)}`,...(L.htf.length?['Совпадает с уровнем старшего ТФ: '+L.htf.join(', ')]:[]),...nt]}}
-function evalTF(d,all,tf){const n=d.length,P=d[n-1].c,atr=d[n-1].a,strong=all.filter(x=>x.score>=ST),med=all.filter(x=>x.score>=MD),
+function evalTF(d,all,tf){PLAN_TF=tf;const n=d.length,P=d[n-1].c,atr=d[n-1].a,strong=all.filter(x=>x.score>=ST),med=all.filter(x=>x.score>=MD),
 pool=strong.length>=2?strong:(med.length?med:all),up=pool.filter(x=>x.p>P).sort((a,b)=>a.p-b.p),dn=pool.filter(x=>x.p<=P).sort((a,b)=>b.p-a.p),res=up[0],sup=dn[0];
 const near=all.filter(x=>x.score>=MD&&Math.abs(x.p-P)<=1.5*atr),f=x=>x.score-15*Math.abs(x.p-P)/atr;let L,eng=false;
 if(near.length){eng=true;L=near.reduce((a,b)=>f(b)>f(a)?b:a)}else L=[res,sup].filter(Boolean).sort((a,b)=>Math.abs(a.p-P)-Math.abs(b.p-P))[0];
 return{tf,d,P,atr,all,res,sup,at:res&&sup?res.p-sup.p:null,sc:L?scen(d,P,atr,L,eng,all,pool):null}}
-function analyze(D){const P={},raw={},R={};for(const t of TFS)P[t]=prep(D[t]);for(const t of TFS)raw[t]=build(P[t],t);applyHTF(raw,P);
+/* крупная лимитная заявка в стакане, которая держится ≥ 30 с, в пределах люфта уровня → признак лимитного игрока */
+function markBook(raw,P,B){const ws=B.walls.filter(w=>w.ok);if(!ws.length)return;for(const tf of TFS){const atr=P[tf][P[tf].length-1].a;for(const L of raw[tf]){const tol=Math.max(L.luft,B.bs,.15*atr),m=ws.filter(w=>Math.abs(w.p-L.p)<=tol);
+ if(m.length){L.wall=m.reduce((a,b)=>b.q>a.q?b:a);L.k.add('book');L.k.delete('extremum');L.score=sc(L)}}}}
+function analyze(D,B){const P={},raw={},R={};for(const t of TFS)P[t]=prep(D[t]);for(const t of TFS)raw[t]=build(P[t],t);applyHTF(raw,P);if(B)markBook(raw,P,B);
 for(const t of TFS)R[t]=evalTF(P[t],combine(t,raw,P),t);return R}
 //ANALYSIS_END
 const $=s=>document.querySelector(s);let TF=localStorage.tf||'1h',R=null,FXD=null,busy=false;
@@ -256,6 +291,7 @@ function updateForecastHistory(){
   if(LN_ON()){const Ls=learnStats(history);if(Ls.n>=FILTER_MIN){const rec={tf,dir:s.dir,entry:mid,stop:pl.stop,target:pl.target},rr=Math.abs(rec.target-mid)/Math.abs(mid-pl.stop),pr=predict(Ls,feats(rec,mkWhy(r,s)));
    if(evOf(pr.P,rr)<0){noteSkip(tf+s.dir+Math.round(mid));continue}}}   // по опыту такие сигналы убыточны — не создаём
   history.push({id,tf,time:c.t,dir:s.dir,entry:mid,lo:pl.lo,hi:pl.hi,stop:pl.stop,target:pl.target,confidence:s.conf,status:'pending',why:mkWhy(r,s),snap:mkSnap(r.d,r.d.length-1)})}
+ woFill(history);
  for(const it of history)if(!it.snap){const d=R[it.tf]?.d||[],i=d.findIndex(c=>c.t===it.time);if(i>=0)it.snap=mkSnap(d,i)}   // дозаполняем свечи у старых записей
  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-500)))}catch(e){}}
 
@@ -391,15 +427,24 @@ function renderDetail(){const E=econ(readHistory()),x=E.map.get(DETAIL);
 function route(){const m=location.hash.match(/^#t=(.+)$/),id=m?decodeURIComponent(m[1]):null;
  if(id){if(!DETAIL)SY=scrollY;DETAIL=id;$('#mv').hidden=true;$('#dv').hidden=false;renderDetail();scrollTo(0,0)}
  else{const was=DETAIL;DETAIL=null;$('#dv').hidden=true;$('#mv').hidden=false;if(was){if(R)chart(R[TF]);refresh();scrollTo(0,SY)}}}
-function refresh(){renderBalance();renderStats();if(DETAIL)renderDetail()}
+function refresh(){renderBalance();renderStats();renderWO();if(DETAIL)renderDetail()}
 
-async function jget(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
-async function kl(tf){for(const h of['https://api.binance.com','https://data-api.binance.vision']){try{const j=await jget(`${h}/api/v3/klines?symbol=BTCUSDT&interval=${tf}&limit=700`);return j.map(r=>({t:r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]}))}catch(e){}}throw new Error('Binance недоступен')}
+async function jget(u,ms=12000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
+/* свечи: выбранная биржа, при отказе — следующая по списку */
+const CSRC={binance:'Binance',bybit:'Bybit',okx:'OKX',bitget:'Bitget'};let CS=CSRC[localStorage.cs]?localStorage.cs:'binance',CSA=null;
+const toK=r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]});
+const kfin=a=>{const m=new Map();for(const x of a)if(x.t>0&&isFinite(x.c)&&x.h>=x.l)m.set(x.t,x);const o=[...m.values()].sort((a,b)=>a.t-b.t).slice(-700);if(o.length<300)throw 0;return o};
+const KSRC={
+ binance:async tf=>{for(const h of['https://api.binance.com','https://data-api.binance.vision']){try{return kfin((await jget(`${h}/api/v3/klines?symbol=BTCUSDT&interval=${tf}&limit=700`)).map(toK))}catch(e){}}throw 0},
+ bybit:async tf=>{const j=await jget(`https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=${{'15m':'15','1h':'60','4h':'240','1d':'D'}[tf]}&limit=1000`);if(j.retCode)throw 0;return kfin(j.result.list.map(toK))},
+ okx:async tf=>{const bar={'15m':'15m','1h':'1H','4h':'4H','1d':'1Dutc'}[tf];let a=[],af='';for(let i=0;i<3;i++){const j=await jget(`https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=${bar}&limit=300${af?'&after='+af:''}`);if(j.code!=='0'||!j.data.length)break;a=a.concat(j.data);af=j.data[j.data.length-1][0]}return kfin(a.map(toK))},
+ bitget:async tf=>{const g={'15m':'15min','1h':'1h','4h':'4h','1d':'1Dutc'}[tf];const j=await jget(`https://api.bitget.com/api/v2/spot/market/candles?symbol=BTCUSDT&granularity=${g}&limit=1000`);if(j.code!=='00000')throw 0;return kfin(j.data.map(toK))}};
+async function klAll(){for(const s of[CS,...Object.keys(KSRC).filter(k=>k!==CS)]){try{const a=await Promise.all(TFS.map(KSRC[s]));CSA=s;return a}catch(e){}}throw new Error('биржи не отвечают')}
 async function fxl(){try{const j=await jget('https://open.er-api.com/v6/latest/USD');return mk(j.rates.RUB,j.rates.KZT,'open.er-api.com')}catch(e){}
 try{const j=await jget('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');return mk(j.usd.rub,j.usd.kzt,'currency-api')}catch(e){}return null}
 const mk=(r,k,s)=>({ur:r,uk:k,rk:k/r,kr:r/k,ku:1/k,ru:1/r,s});
 function rgba(h,a){return `rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`}
-function chart(r){const cv=$('#cv'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=300;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+function chartCv(r){const cv=$('#cv'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=300;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
 const N=Math.min(80,r.d.length),v=r.d.slice(-N),ex=12,pl=r.sc&&r.sc.pl,P=r.P;let hi=Math.max(...v.map(x=>x.h)),lo=Math.min(...v.map(x=>x.l));
 if(pl){hi=Math.max(hi,pl.hi);lo=Math.min(lo,pl.stop,pl.lo)}const pd=(hi-lo)*.06;hi+=pd;lo-=pd;
 const pw=W-58,bw=pw/(N+ex),X=i=>(i+.5)*bw,Y=p=>H-6-(p-lo)/(hi-lo)*(H-12);g.font='10px ui-monospace,Menlo,Consolas,monospace';g.textBaseline='middle';
@@ -417,10 +462,197 @@ if(pl){const x1=X(N),x2=X(N+ex-2);g.fillStyle='rgba(215,173,98,.28)';g.fillRect(
 for(const[n,p,c]of[['стоп',pl.stop,'#ff3d4a'],['цель',pl.target,'#16d97f']])if(p<hi&&p>lo){g.strokeStyle=c;g.setLineDash([5,4]);g.beginPath();g.moveTo(x1,Y(p));g.lineTo(x2,Y(p));g.stroke();g.setLineDash([]);g.fillStyle=c;g.textAlign='right';g.fillText(n,x2,Y(p)-7)}}
 g.fillStyle='rgba(215,173,98,.22)';g.beginPath();g.arc(lx,ly,11,0,6.3);g.fill();g.fillStyle='#d7ad62';g.beginPath();g.arc(lx,ly,4,0,6.3);g.fill();
 g.fillStyle='#d7ad62';g.fillRect(pw+1,ly-8,56,16);g.fillStyle='#100d08';g.textAlign='left';g.fillText(f0(P),pw+5,ly)}
+/* ── график в стиле TradingView (библиотека Lightweight Charts от TradingView, Apache-2.0) + стакан лимитных заявок ── */
+const TZS=-new Date().getTimezoneOffset()*60,TFMS={'15m':9e5,'1h':36e5,'4h':144e5,'1d':864e5};
+const shOf=tf=>tf==='1d'?0:TZS,tsec=(t,tf)=>Math.floor(t/1000)+shOf(tf);
+const TVC={up:'#089981',dn:'#f23645',bg:'#131722',gr:'rgba(42,46,57,.6)',bd:'#2a2e39',vu:'rgba(8,153,129,.45)',vd:'rgba(242,54,69,.45)'};
+let TV=null,WS=null,WSK='',WSN=0,WST=0;
+const OBX={binance:'Binance',bybit:'Bybit',okx:'OKX',bitget:'Bitget',bitunix:'Bitunix',kraken:'Kraken',coinbase:'Coinbase'},OBM={all:'Спот + фьючерсы',spot:'Спот',fut:'Фьючерсы'};
+const OB={on:localStorage.ob!=='0',mk:OBM[localStorage.obm]?localStorage.obm:'all',ex:(()=>{try{const v=JSON.parse(localStorage.obx||'');if(Array.isArray(v)&&v.length)return new Set(v.filter(k=>OBX[k]))}catch(e){}return new Set(Object.keys(OBX).filter(k=>k!=='coinbase'))})(),st:{},data:null,hist:new Map(),p:null,err:false};
+function tvInit(){if(TV)return TV;const L=window.LightweightCharts;if(!L||!L.createChart)return null;
+ try{const ch=L.createChart($('#tv'),{autoSize:true,
+  layout:{background:{type:'solid',color:TVC.bg},textColor:'#b2b5be',fontSize:11,fontFamily:'-apple-system,BlinkMacSystemFont,"Trebuchet MS",Roboto,Ubuntu,sans-serif',attributionLogo:true},
+  grid:{vertLines:{color:TVC.gr},horzLines:{color:TVC.gr}},
+  crosshair:{mode:L.CrosshairMode.Normal,vertLine:{color:'#758696',labelBackgroundColor:'#363a45'},horzLine:{color:'#758696',labelBackgroundColor:'#363a45'}},
+  rightPriceScale:{borderColor:TVC.bd,scaleMargins:{top:.08,bottom:.24}},
+  timeScale:{borderColor:TVC.bd,timeVisible:true,secondsVisible:false,rightOffset:12,barSpacing:7},
+  localization:{locale:'ru-RU',priceFormatter:p=>f0(p,2)},handleScroll:{vertTouchDrag:false}});
+ const add=(T,o)=>ch.addSeries?ch.addSeries(L[T],o):ch['add'+T](o);
+ const cs=add('CandlestickSeries',{upColor:TVC.up,downColor:TVC.dn,borderVisible:false,wickUpColor:TVC.up,wickDownColor:TVC.dn,priceFormat:{type:'price',precision:2,minMove:.01}});
+ const vs=add('HistogramSeries',{priceFormat:{type:'volume'},priceScaleId:'',lastValueVisible:false,priceLineVisible:false});
+ vs.priceScale().applyOptions({scaleMargins:{top:.8,bottom:0}});
+ const mk=L.createSeriesMarkers?L.createSeriesMarkers(cs,[]):null;
+ TV={L,ch,cs,vs,mk,lines:[],wl:[],zones:[],box:null,tf:null,last:null,vol:new Map(),hover:false,key:''};
+ ch.subscribeCrosshairMove(p=>{const b=p&&p.time!=null&&p.seriesData?p.seriesData.get(cs):null;TV.hover=!!b;tvLegend(b)});
+ requestAnimationFrame(tvDraw);return TV}catch(e){console.error(e);TV=null;return null}}
+window.lwcReady=()=>{if(R&&!DETAIL)chart(R[TF])};
+function tvMarks(m){if(TV.mk)TV.mk.setMarkers(m);else if(TV.cs.setMarkers)TV.cs.setMarkers(m)}
+function chart(r){const T=tvInit();if(!T){$('#tvw').hidden=true;$('#cv').hidden=false;return chartCv(r)}
+ $('#tvw').hidden=false;$('#cv').hidden=true;const tf=TF,d=r.d,n=d.length,L=T.L,LS=L.LineStyle||{Solid:0,Dotted:1,Dashed:2},fresh=T.tf!==tf;
+ T.vol=new Map();const cd=d.map(x=>({time:tsec(x.t,tf),open:x.o,high:x.h,low:x.l,close:x.c}));
+ if(fresh)T.ch.applyOptions({timeScale:{timeVisible:tf!=='1d'}});
+ T.cs.setData(cd);T.vs.setData(d.map(x=>{const t=tsec(x.t,tf);T.vol.set(t,x.v);return{time:t,value:x.v,color:x.c>=x.o?TVC.vu:TVC.vd}}));
+ T.last=cd[n-1];T.tf=tf;T.src=CSA;if(fresh)T.ch.timeScale().setVisibleLogicalRange({from:n-110,to:n+12});
+ tvMarks(d.filter(x=>x.para).map(x=>({time:tsec(x.t,tf),position:x.c>=x.o?'aboveBar':'belowBar',color:'#f0d49a',shape:'circle',size:.6})));
+ T.lines.forEach(l=>T.cs.removePriceLine(l));T.lines=[];T.zones=[];T.box=null;const P=r.P;
+ const pl=o=>T.lines.push(T.cs.createPriceLine(Object.assign({lineWidth:1,lineStyle:LS.Solid,axisLabelVisible:true},o)));
+ const pool=r.all.filter(x=>x.score>=MD),lv=[...pool.filter(x=>x.p>P).sort((a,b)=>a.p-b.p).slice(0,3),...pool.filter(x=>x.p<=P).sort((a,b)=>b.p-a.p).slice(0,3)];
+ for(const v of lv){const up=v.p>P;pl({price:v.p,color:up?TVC.dn:TVC.up,lineWidth:v.score>=VS?2:1,lineStyle:v.score>=ST?LS.Solid:LS.Dashed,title:`S13 ${v.score.toFixed(0)} · ${nmT(v.tf)}${v.k.has('book')?' · стакан':''}`});
+  T.zones.push({a:v.p-v.luft,b:v.p+v.luft,c:up?'rgba(242,54,69,.10)':'rgba(8,153,129,.10)'})}
+ const s=r.sc&&r.sc.pl;if(s){T.box={lo:s.lo,hi:s.hi,i:n};pl({price:s.stop,color:TVC.dn,lineStyle:LS.Dashed,title:'стоп'});pl({price:s.target,color:TVC.up,lineStyle:LS.Dashed,title:'цель'})}
+ tvWalls();T.key='';tvLegend();wsOpen()}
+function tvWalls(){const T=TV;if(!T)return;T.wl.forEach(l=>T.cs.removePriceLine(l));T.wl=[];T.key='';const B=OB.data;if(!OB.on||!B)return;const LS=T.L.LineStyle||{Dotted:1};
+ for(const w of B.walls.filter(w=>w.top))T.wl.push(T.cs.createPriceLine({price:w.p,color:w.side=='bid'?'rgba(38,166,154,.95)':'rgba(239,83,80,.95)',lineWidth:1,lineStyle:LS.Dotted,axisLabelVisible:false,title:`${f0(w.q,0)} BTC${w.ok?'':' · новая'}`}))}
+function tvDraw(){requestAnimationFrame(tvDraw);const T=TV;if(!T||document.hidden||DETAIL)return;const box=$('#tvw');if(box.hidden)return;
+ const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;const ts=T.ch.timeScale(),pw=ts.width(),ph=H-(ts.height?ts.height():26),Y=p=>T.cs.priceToCoordinate(p),B=OB.on?OB.data:null,c0=T.last?T.last.close:0;
+ const key=[W,H,pw,ph,Y(c0),Y(c0*1.01),ts.logicalToCoordinate(0),B?B.t:0,T.zones.length,T.box?T.box.lo:0].join('|');if(key===T.key)return;T.key=key;
+ const cv=$('#obc'),dpr=devicePixelRatio||1,cw=Math.round(W*dpr),chh=Math.round(H*dpr);if(cv.width!==cw||cv.height!==chh){cv.width=cw;cv.height=chh;cv.style.width=W+'px';cv.style.height=H+'px'}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.save();g.beginPath();g.rect(0,0,pw,ph);g.clip();
+ for(const z of T.zones){const a=Y(z.b),b=Y(z.a);if(a==null||b==null)continue;g.fillStyle=z.c;g.fillRect(0,a,pw,Math.max(1,b-a))}
+ if(T.box){const x1=ts.logicalToCoordinate(T.box.i),x2=ts.logicalToCoordinate(T.box.i+10),a=Y(T.box.hi),b=Y(T.box.lo);
+  if(x1!=null&&x2!=null&&a!=null&&b!=null){g.fillStyle='rgba(215,173,98,.22)';g.fillRect(x1,a,x2-x1,Math.max(2,b-a));g.strokeStyle='#d7ad62';g.strokeRect(x1,a,x2-x1,Math.max(2,b-a))}}
+ if(B){let mx=0;const vis=[];for(const x of B.bins){const y1=Y(x.p+B.bs),y2=Y(x.p);if(y1==null||y2==null||y2<0||y1>ph)continue;vis.push([x,y1,y2]);mx=Math.max(mx,x.b,x.a)}
+  if(mx){const mw=pw*.24;for(const[x,y1,y2]of vis){const h=Math.max(1,y2-y1-1);
+   for(const[sd,c,cw2]of[['b','rgba(8,153,129,.30)','rgba(8,153,129,.85)'],['a','rgba(242,54,69,.30)','rgba(242,54,69,.85)']]){if(!x[sd])continue;const w=Math.max(1,Math.sqrt(x[sd]/mx)*mw);g.fillStyle=x.w===sd?cw2:c;g.fillRect(pw-w,y1+.5,w,h)}}
+   g.fillStyle='rgba(178,181,190,.75)';g.font='10px -apple-system,Roboto,sans-serif';g.textAlign='right';g.fillText(`стакан · макс ${f0(mx,1)} BTC`,pw-4,ph-6)}}
+ g.restore()}
+const cdn=ms=>{const s=Math.floor(ms/1e3),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=v=>String(v).padStart(2,'0');return(h?h+':':'')+p(m)+':'+p(x)};
+function tvLegend(b){const T=TV;if(!T)return;if(!b){if(T.hover)return;b=T.last}if(!b)return;const c=b.close>=b.open?TVC.up:TVC.dn,pc=(b.close/b.open-1)*100,v=T.vol.get(b.time);
+ const left=T.last&&b.time===T.last.time?Math.max(0,(b.time-shOf(T.tf))*1000+TFMS[T.tf]-Date.now()):null;
+ $('#lg').innerHTML=`<b>BTCUSDT · ${nmT(T.tf)} · ${CSRC[T.src]||''}</b><div style="color:${c}">O ${f0(b.open,2)} H ${f0(b.high,2)} L ${f0(b.low,2)} C ${f0(b.close,2)} (${pc>=0?'+':''}${pc.toFixed(2)}%)</div><div>Vol ${v==null?'—':f0(v,2)} BTC${left!=null?' · до закрытия '+cdn(left):''}</div>`}
+setInterval(()=>{if(TV&&!TV.hover&&!document.hidden)tvLegend()},1000);
+/* живая свеча через WebSocket той биржи, с которой взяты свечи */
+const WSA={
+ binance:tf=>({urls:[`wss://stream.binance.com:9443/ws/btcusdt@kline_${tf}`,`wss://data-stream.binance.vision/ws/btcusdt@kline_${tf}`],sub:[],
+  parse:m=>{const k=m.k;return k&&k.i===tf?[+k.t,+k.o,+k.h,+k.l,+k.c,+k.v]:null}}),
+ bybit:tf=>({urls:['wss://stream.bybit.com/v5/public/spot'],sub:[{op:'subscribe',args:[`kline.${{'15m':'15','1h':'60','4h':'240','1d':'D'}[tf]}.BTCUSDT`]}],ping:'{"op":"ping"}',
+  parse:m=>{const d=m.topic&&m.topic.startsWith('kline')&&m.data&&m.data[0];return d?[+d.start,+d.open,+d.high,+d.low,+d.close,+d.volume]:null}}),
+ okx:tf=>({urls:['wss://ws.okx.com:8443/ws/v5/business'],sub:[{op:'subscribe',args:[{channel:'candle'+{'15m':'15m','1h':'1H','4h':'4H','1d':'1Dutc'}[tf],instId:'BTC-USDT'}]}],ping:'ping',
+  parse:m=>{const d=m.arg&&m.arg.channel&&m.arg.channel.startsWith('candle')&&m.data&&m.data[0];return d?d.slice(0,6).map(Number):null}}),
+ bitget:tf=>({urls:['wss://ws.bitget.com/v2/ws/public'],sub:[{op:'subscribe',args:[{instType:'SPOT',channel:'candle'+{'15m':'15m','1h':'1H','4h':'4H','1d':'1Dutc'}[tf],instId:'BTCUSDT'}]}],ping:'ping',
+  parse:m=>{const d=m.arg&&m.arg.channel&&m.arg.channel.startsWith('candle')&&m.data&&m.data[m.data.length-1];return d?d.slice(0,6).map(Number):null}})};
+function wsOpen(){const k=TF,src=CSA,key=src+':'+k;if((WS||WST)&&WSK===key)return;wsClose();if(!WSA[src])return;WSK=key;const A=WSA[src](k);
+ const go=()=>{if(WSK!==key||document.hidden)return;let s;try{s=new WebSocket(A.urls[WSN%A.urls.length])}catch(e){return}WS=s;let ok=false,pi=0;
+  s.onopen=()=>{A.sub.forEach(x=>s.send(JSON.stringify(x)));if(A.ping)pi=setInterval(()=>{try{s.send(A.ping)}catch(e){}},18000)};
+  s.onmessage=e=>{let m,r;try{m=JSON.parse(e.data);r=A.parse(m)}catch(_){return}if(!r||!TV||TV.tf!==k||TV.src!==src||!TV.last||!(r[0]>0))return;ok=true;
+   const b={time:tsec(r[0],k),open:r[1],high:r[2],low:r[3],close:r[4]};if(b.time<TV.last.time)return;
+   TV.cs.update(b);TV.vs.update({time:b.time,value:r[5],color:b.close>=b.open?TVC.vu:TVC.vd});TV.vol.set(b.time,r[5]);TV.last=b;TV.key='';
+   if(!TV.hover)tvLegend();if(!DETAIL)$('#pr').innerHTML=f0(b.close,2)+'<small>USDT</small>'};
+  s.onclose=()=>{clearInterval(pi);if(WS!==s)return;WS=null;if(!ok)WSN++;WST=setTimeout(()=>{WST=0;go()},ok?2000:Math.min(30000,3000*WSN))}};go()}
+function wsClose(){clearTimeout(WST);WST=0;const s=WS;WS=null;WSK='';if(s)try{s.close()}catch(e){}}
+/* стакан: снимки с нескольких бирж. Binance — REST, остальные — WebSocket (не зависит от CORS-политики биржи) */
+const pq=a=>a.map(x=>[+x[0],+x[1]]);
+function wsSnap(url,subs,parse,need,ms=8000){return new Promise(res=>{const got={};let s,done=false,t;const fin=()=>{if(done)return;done=true;clearTimeout(t);try{s&&s.close()}catch(e){}res(got)};t=setTimeout(fin,ms);
+ try{s=new WebSocket(url)}catch(e){return fin()}
+ s.onopen=()=>subs.forEach(x=>{try{s.send(JSON.stringify(x))}catch(e){}});
+ s.onmessage=e=>{let r=null;try{r=parse(JSON.parse(e.data))}catch(_){}if(r&&!got[r.k]){got[r.k]=r;if(need.every(k=>got[k]))fin()}};
+ s.onerror=fin;s.onclose=fin})}
+const snapOut=g=>Object.values(g).map(x=>({mk:x.k,b:x.b,a:x.a}));
+const OBF={
+ binance:async mk=>{const sp=mk==='fut'?null:(async()=>{for(const h of['https://api.binance.com','https://data-api.binance.vision']){try{return await jget(`${h}/api/v3/depth?symbol=BTCUSDT&limit=5000`)}catch(e){}}return null})();
+  const fu=mk==='spot'?null:jget('https://fapi.binance.com/fapi/v1/depth?symbol=BTCUSDT&limit=1000').catch(()=>null),[a,b]=await Promise.all([sp,fu]),o=[];
+  if(a)o.push({mk:'spot',b:pq(a.bids),a:pq(a.asks)});if(b)o.push({mk:'fut',b:pq(b.bids),a:pq(b.asks)});return o},
+ bybit:async mk=>{const ms=[['spot','spot'],['linear','fut']].filter(x=>mk==='all'||x[1]===mk);
+  const r=await Promise.all(ms.map(([c,k])=>wsSnap(`wss://stream.bybit.com/v5/public/${c}`,[{op:'subscribe',args:['orderbook.1000.BTCUSDT']}],m=>m.type==='snapshot'&&m.data&&m.data.b?{k,b:pq(m.data.b),a:pq(m.data.a)}:null,[k])));
+  return r.flatMap(snapOut)},
+ okx:async mk=>{const ms=[['BTC-USDT','spot',1],['BTC-USDT-SWAP','fut',.01]].filter(x=>mk==='all'||x[1]===mk);
+  return snapOut(await wsSnap('wss://ws.okx.com:8443/ws/v5/public',[{op:'subscribe',args:ms.map(x=>({channel:'books',instId:x[0]}))}],m=>{if(m.action!=='snapshot'||!m.arg||!m.data)return null;
+   const x=ms.find(z=>z[0]===m.arg.instId);if(!x)return null;const d=m.data[0],f=r=>r.map(e=>[+e[0],+e[1]*x[2]]);return{k:x[1],b:f(d.bids),a:f(d.asks)}},ms.map(x=>x[1])))},
+ bitget:async mk=>{const ms=[['SPOT','spot'],['USDT-FUTURES','fut']].filter(x=>mk==='all'||x[1]===mk);
+  return snapOut(await wsSnap('wss://ws.bitget.com/v2/ws/public',[{op:'subscribe',args:ms.map(x=>({instType:x[0],channel:'books',instId:'BTCUSDT'}))}],m=>{if(m.action!=='snapshot'||!m.arg||!m.data)return null;
+   const x=ms.find(z=>z[0]===m.arg.instType);if(!x)return null;const d=m.data[0];return{k:x[1],b:pq(d.bids),a:pq(d.asks)}},ms.map(x=>x[1])))},
+ bitunix:async mk=>{if(mk==='spot')return[];try{const j=await jget('https://fapi.bitunix.com/api/v1/futures/market/depth?symbol=BTCUSDT&limit=max',6000);if(j.code===0&&j.data&&j.data.bids&&j.data.bids.length)return[{mk:'fut',b:pq(j.data.bids),a:pq(j.data.asks)}]}catch(e){}
+  return snapOut(await wsSnap('wss://fapi.bitunix.com/public/',[{op:'subscribe',args:[{symbol:'BTCUSDT',ch:'depth_books'}]}],m=>m.ch==='depth_books'&&m.data&&m.data.b?{k:'fut',b:pq(m.data.b),a:pq(m.data.a)}:null,['fut']))},
+ kraken:async mk=>{if(mk==='fut')return[];
+  return snapOut(await wsSnap('wss://ws.kraken.com/v2',[{method:'subscribe',params:{channel:'book',symbol:['BTC/USD'],depth:1000}}],m=>{if(m.channel!=='book'||m.type!=='snapshot'||!m.data)return null;const d=m.data[0],f=r=>r.map(e=>[+e.price,+e.qty]);return{k:'spot',b:f(d.bids),a:f(d.asks)}},['spot']))},
+ coinbase:async mk=>{if(mk==='fut')return[];
+  return snapOut(await wsSnap('wss://advanced-trade-ws.coinbase.com',[{type:'subscribe',product_ids:['BTC-USD'],channel:'level2'}],m=>{if(m.channel!=='l2_data'||!m.events)return null;const e=m.events.find(x=>x.type==='snapshot');if(!e)return null;
+   const b=[],a=[];for(const u of e.updates)(u.side==='bid'?b:a).push([+u.price_level,+u.new_quantity]);return{k:'spot',b,a}},['spot'],10000))}};
+async function obFetch(){const ex=Object.keys(OBX).filter(k=>OB.ex.has(k)),r=await Promise.all(ex.map(k=>OBF[k](OB.mk).catch(()=>[]))),books=[];
+ ex.forEach((k,i)=>{const v=(r[i]||[]).filter(x=>x.b.length&&x.a.length);OB.st[k]=v.length?'ok':'err';v.forEach(x=>books.push(Object.assign({ex:k},x)))});return books}
+const nice=x=>{const e=10**Math.floor(Math.log10(x));return[1,2,2.5,5,10].map(k=>k*e).reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a)};
+function obBuild(bk){bk=bk.filter(v=>v.b.length&&v.a.length);if(!bk.length)return null;bk.forEach(v=>{v.b.sort((x,y)=>y[0]-x[0]);v.a.sort((x,y)=>x[0]-y[0])});
+ const mids=bk.map(v=>(v.b[0][0]+v.a[0][0])/2).sort((a,b)=>a-b),mid=mids[mids.length>>1],bs=nice(mid*4e-4),M=new Map(),cov=[];
+ for(const v of bk){const l=v.b[v.b.length-1][0],h=v.a[v.a.length-1][0];cov.push({ex:v.ex,mk:v.mk,l,h,pc:Math.min(1-l/mid,h/mid-1)});
+  const lk=Math.floor(l/bs)*bs,hk=Math.floor(h/bs)*bs;/* крайняя корзина книги заполнена частично — её не берём */
+  for(const[sd,rows]of[['b',v.b],['a',v.a]])for(const[p,q]of rows){if(!(q>0)||!(p>0)||Math.abs(p/mid-1)>.05)continue;const key=Math.floor(p/bs)*bs;if(key<=lk||key>=hk)continue;let o=M.get(key);if(!o){o={p:key,b:0,a:0,w:'',c:0,ex:{}};M.set(key,o)}o[sd]+=q;o.ex[v.ex]=(o.ex[v.ex]||0)+q}}
+ const lo=Math.min(...cov.map(c=>c.l)),hi=Math.max(...cov.map(c=>c.h)),bins=[...M.values()].filter(x=>x.p>=lo+bs&&x.p+bs<=hi-bs).sort((a,b)=>a.p-b.p);
+ for(const x of bins)x.c=Math.max(1,cov.filter(c=>c.l<=x.p&&c.h>=x.p+bs).length);
+ /* у бирж разная глубина стакана: сравниваем объём корзины на одну биржу, которая её покрывает, а показываем полный объём */
+ const now=Date.now(),walls=[],seen=new Set();
+ for(const sd of['b','a']){const arr=bins.filter(x=>x[sd]>0&&Math.abs((x.p+bs/2)/mid-1)>=5e-4);if(arr.length<8)continue;
+  const q=arr.map(x=>x[sd]/x.c).sort((a,b)=>a-b),thr=Math.max(4*q[q.length>>1],q[Math.floor(q.length*.95)]);
+  arr.filter(x=>x[sd]/x.c>=thr).sort((a,b)=>b[sd]-a[sd]).slice(0,4).forEach((x,i)=>{const id=sd+':'+x.p,h=OB.hist.get(id)||{first:now,seen:0};h.seen++;OB.hist.set(id,h);seen.add(id);x.w=sd;const p=x.p+bs/2,tot=x.b+x.a;
+   const by=Object.entries(x.ex).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>[k,v/tot]);
+   walls.push({p,lo:x.p,hi:x.p+bs,side:sd=='b'?'bid':'ask',q:x[sd],usd:x[sd]*p,dist:p/mid-1,age:now-h.first,seen:h.seen,ok:h.seen>=3&&now-h.first>=3e4,top:i<2,by})})}
+ for(const id of[...OB.hist.keys()])if(!seen.has(id))OB.hist.delete(id);
+ let sb=0,sa=0;for(const x of bins)if(Math.abs((x.p+bs/2)/mid-1)<=.01){sb+=x.b/x.c;sa+=x.a/x.c}
+ return{mid,bs,bins,lo,hi,cov,walls,sb,sa,t:now,mk:OB.mk,n:new Set(bk.map(v=>v.ex)).size}}
+function obLoad(force){if(OB.p)return OB.p;if(!force&&OB.data&&Date.now()-OB.data.t<1e4)return Promise.resolve();
+ OB.p=(async()=>{try{const B=obBuild(await obFetch());if(B){OB.data=B;OB.err=false}else OB.err=true}catch(e){OB.err=true}renderOB();tvWalls()})().finally(()=>{OB.p=null});return OB.p}
+setInterval(()=>{if(!document.hidden&&!DETAIL)obLoad()},15000);
+function renderOB(){const B=OB.data,seg=`<div class="seg">${Object.entries(OBM).map(([k,v])=>`<button data-o="${k}" class="${k==OB.mk?'on':''}">${v}</button>`).join('')}</div>`,
+ chips=`<div class="xcs">${Object.entries(OBX).map(([k,v])=>`<button data-x="${k}" class="xc ${OB.ex.has(k)?'on':''} ${OB.st[k]||''}">${v}</button>`).join('')}</div>`;
+ if(!B){setH('#obp',`<div class="p"><h2>Стакан</h2>${seg}${chips}<div class="mu s">${OB.err?'Ни одна выбранная биржа не ответила':'Загрузка…'}</div></div>`);return}
+ const r=B.sb+B.sa?B.sb/(B.sb+B.sa):.5,lv=R&&R[TF]?R[TF].all.filter(x=>x.score>=MD):[];
+ const row=w=>{const on=lv.some(L=>Math.abs(L.p-w.p)<=Math.max(L.luft,B.bs));return`<div class="wl ${w.side}"><div class="h"><b>${f0(w.p)}</b><span>${f0(w.q,1)} BTC · $${f0(w.usd/1e6,1)} млн</span></div>
+<div class="ex">${w.by.map(([k,v])=>`${OBX[k]} ${Math.round(v*100)}%`).join(' · ')}</div><div class="mu s">${w.side=='bid'?'покупка':'продажа'} · ${w.dist>=0?'+':''}${(w.dist*100).toFixed(2)}% · ${w.ok?'держится '+fD(w.age):'новая'}${on?' · <span class="lvc">на уровне S13</span>':''}</div></div>`};
+ const asks=B.walls.filter(w=>w.side=='ask').sort((a,b)=>b.p-a.p),bids=B.walls.filter(w=>w.side=='bid').sort((a,b)=>b.p-a.p);
+ const cv=B.cov.slice().sort((a,b)=>b.pc-a.pc).map(c=>`${OBX[c.ex]} ${c.mk=='fut'?'фьюч.':'спот'} ±${(Math.max(0,c.pc)*100).toFixed(1)}%`).join(', ');
+ setH('#obp',`<div class="p"><div class="sh"><h2>Стакан · ${B.n} ${B.n==1?'биржа':B.n<5?'биржи':'бирж'}</h2><span class="mu s">${new Date(B.t).toLocaleTimeString('ru-RU')}</span></div>${seg}${chips}
+<div class="kv"><span>Покупка / продажа в ±1%</span><b><span class="up">${(r*100).toFixed(0)}%</span> / <span class="dn">${(100-r*100).toFixed(0)}%</span></b></div><div class="ib"><i style="width:${(r*100).toFixed(1)}%"></i></div>
+<h3>Крупные лимитные заявки</h3>${B.walls.length?asks.map(row).join('')+`<div class="mid">цена ${f0(B.mid,2)}</div>`+bids.map(row).join(''):'<div class="mu s">Выделяющихся заявок сейчас нет</div>'}
+<div class="mu s" style="margin-top:8px">Глубина: ${cv} · шаг ${f0(B.bs,B.bs<1?2:0)} $. Заявку могут снять в любой момент, поэтому в анализ уровней идут только те, что держатся от 30 секунд.</div></div>`)}
+/* ── работа над ошибками: путь цены после входа в каждой закрытой сделке, «что было бы» при другом тейке ── */
+const WO_K=[1,1.25,1.5,1.75,2,2.5,3],WO_MIN=12,WO_ON=()=>localStorage.wo!=='0';
+const woDone=x=>x.openedAt&&['win','loss','expired','ambiguous'].includes(x.status);
+/* pa: по свечам после входа [пройдено к цели, R; против, R]; останавливается на стопе. После стопа смотрим, дошла ли цена всё-таки до тейка */
+function woPath(it,d){const W=MAX_BARS[it.tf],after=d.filter(c=>c.t>it.time).slice(0,W),o=after.findIndex(c=>c.t>=it.openedAt);if(o<0)return null;
+ const lg=it.dir==='LONG',e=it.entry,sd=Math.abs(e-it.stop),tR=Math.abs(it.target-e)/sd;if(!(sd>0))return null;const pa=[];let stp=false,rev=false;
+ for(let i=o;i<after.length;i++){const c=after[i],f=(lg?c.h-e:e-c.l)/sd,a=(lg?e-c.l:c.h-e)/sd;
+  if(stp){if(f>=tR){rev=true;break}continue}pa.push([+f.toFixed(2),+a.toFixed(2)]);if(a>=1)stp=true}
+ if(!stp&&after.length<W)return null;  // окно наблюдения ещё не закончилось
+ return{pa,tR:+tR.toFixed(2),stp,rev}}
+function woSet(it,r){it.pa=r.pa;it.tR=r.tR;it.stp=r.stp;it.rev=r.rev}
+/* результат сделки в R при тейке tp; be — перенос стопа в безубыток после +be R. Внутри свечи сначала считаем стоп (осторожно); экстремум свечи входа к цели не засчитываем */
+function simT(x,tp,be){let bev=false;for(let i=0;i<x.pa.length;i++){const f=x.pa[i][0],a=x.pa[i][1];if(a>=(bev?0:1))return bev?0:-1;if(i>0&&f>=tp)return tp;if(be&&i>0&&f>=be)bev=true}return 0}
+function woStats(H,tf){const T=H.filter(x=>x.pa&&x.pa.length&&(!tf||x.tf===tf)),n=T.length;if(!n)return null;
+ const run=f=>{let s=0,w=0;for(const x of T){const r=f(x);s+=r;if(r>0)w++}return{e:s/n,w:w/n}};
+ const base=run(x=>simT(x,x.tR,0)),rows=WO_K.map(k=>Object.assign({k},run(x=>simT(x,Math.min(x.tR,k),0)))),best=rows.reduce((a,b)=>b.e>a.e?b:a);
+ return{n,T,base,rows,best,be:run(x=>simT(x,x.tR,1))}}
+function woCaps(H){const o={};if(!WO_ON())return o;const g=woStats(H);for(const tf of TFS){const t=woStats(H,tf),s=t&&t.n>=WO_MIN?t:(g&&g.n>=WO_MIN?g:null);if(s&&s.best.e>s.base.e+.05)o[tf]=s.best.k}return o}
+function woFill(H){let ch=false;for(const it of H)if(woDone(it)&&!it.pa){const d=R&&R[it.tf]&&R[it.tf].d;if(!d||!d.length||d[0].t>it.time)continue;const r=woPath(it,d);if(r){woSet(it,r);ch=true}}return ch}
+/* сделки старше загруженных свечей: догружаем свечи нужного периода (Binance, затем Bybit) */
+async function woCandles(tf,from){const n=MAX_BARS[tf]+2;
+ for(const h of['https://api.binance.com','https://data-api.binance.vision']){try{return(await jget(`${h}/api/v3/klines?symbol=BTCUSDT&interval=${tf}&startTime=${from}&limit=${n}`)).map(toK)}catch(e){}}
+ try{const j=await jget(`https://api.bybit.com/v5/market/kline?category=spot&symbol=BTCUSDT&interval=${{'15m':'15','1h':'60','4h':'240','1d':'D'}[tf]}&start=${from}&limit=${n}`);if(!j.retCode)return j.result.list.map(toK).sort((a,b)=>a.t-b.t)}catch(e){}return null}
+let WOB=false;
+async function woBackfill(){if(WOB)return;WOB=true;try{const need=readHistory().filter(x=>woDone(x)&&!x.pa&&!x.paNo&&R&&R[x.tf]&&R[x.tf].d[0].t>x.time).slice(0,25),got={};
+ for(const it of need){const d=await woCandles(it.tf,it.time-BAR_MS[it.tf]);const r=d&&d.length?woPath(it,d):null;got[it.id]=r||'no'}
+ if(!need.length)return;const H=readHistory();for(const it of H){const r=got[it.id];if(r==='no')it.paNo=1;else if(r)woSet(it,r)}
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(H))}catch(e){}WOCAP=woCaps(H);renderWO()}finally{WOB=false}}
+function renderWO(){const H=readHistory(),done=H.filter(woDone),S=woStats(H);
+ if(!S){setH('#wo',`<div class="p"><h2>Работа над ошибками</h2><div class="mu s">${done.length?'Готовлю разбор: догружаю свечи по закрытым сделкам…':'Появится после первых закрытых сделок с входом.'}</div></div>`);return}
+ const T=S.T,ls=T.filter(x=>x.stp),mfe=x=>{let m=0;for(let i=1;i<x.pa.length;i++)if(!(x.stp&&i===x.pa.length-1))m=Math.max(m,x.pa[i][0]);return m};
+ const c1=ls.filter(x=>mfe(x)>=1).length,c50=ls.filter(x=>mfe(x)>=.5*x.tR).length,rv=ls.filter(x=>x.rev).length,big=T.filter(x=>x.tR>=2.5).length,avgT=T.reduce((s,x)=>s+x.tR,0)/T.length;
+ const row=(name,r,cls)=>`<span class="${cls||''}">${name}</span><b class="${cls||''} ${r.e>0?'up':r.e<0?'dn':''}">${fR(r.e)}</b><b class="${cls||''}">${Math.round(r.w*100)}%</b>`;
+ const caps=TFS.map(tf=>{const t=woStats(H,tf),k=WOCAP[tf];if(k){const own=t&&t.n>=WO_MIN,s=own?t:S,b=s.rows.find(r=>r.k===k);return`<div class="kv"><span>${nmT(tf)}</span><b>тейк ≤ ${k} R<br><small>${own?`по ${t.n} сделкам ${nmT(tf)}`:`по всем ${S.n} сделкам`}: ${fR(b.e)} против ${fR(s.base.e)} на сделку</small></b></div>`}
+  return`<div class="kv"><span>${nmT(tf)}</span><b>${!WO_ON()?'выключено':(t&&t.n>=WO_MIN)||S.n>=WO_MIN?'тейк до уровня лучше — без изменений':`мало данных (${t?t.n:0} из ${WO_MIN})`}</b></div>`}).join('');
+ const nm=done.length-T.length;
+ setH('#wo',`<div class="p"><h2>Работа над ошибками</h2><div class="mu s">Разобрано ${T.length} закрытых сделок с входом${nm>0?` · ещё ${nm} ждут свечей или окно наблюдения не закончилось`:''}. Средний тейк был ${avgT.toFixed(1)} R, у ${big} сделок — от 2.5 R.</div>
+<h3>Убыточные сделки (${ls.length})</h3>
+<div class="kv"><span>До стопа цена прошла к цели ≥ 1 R</span><b>${c1} из ${ls.length}</b></div>
+<div class="kv"><span>До стопа прошла ≥ половины пути до тейка</span><b>${c50} из ${ls.length}</b></div>
+<div class="kv"><span>Стоп выбило, но потом цена дошла до тейка</span><b>${rv} из ${ls.length}</b></div>
+<h3>Что было бы при другом тейке</h3><div class="wt"><span class="hd">Тейк</span><b class="hd">в среднем</b><b class="hd">плюс</b>${row('до уровня (как было)',S.base)}${S.rows.map(r=>row(`не дальше ${r.k} R`,r,r===S.best?'best':'')).join('')}</div>
+<div class="kv"><span>Как было + безубыток после +1 R</span><b class="${S.be.e>0?'up':S.be.e<0?'dn':''}">${fR(S.be.e)}</b></div>
+<h3>Что применено к новым сделкам</h3>${caps}
+<label class="mu s" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="woc" type="checkbox" style="width:auto"${WO_ON()?' checked':''}> Сокращать тейк по итогам разбора</label>
+<div class="mu s" style="margin-top:8px">Тейк сокращается, только если на прошлых сделках это лучше хотя бы на 0.05 R на сделку и сделок не меньше ${WO_MIN}. Расчёт осторожный: если в одной свече были и стоп, и тейк, считается стоп. Комиссии не учтены — для тейка 1 R они съедают заметную часть прибыли.${rv>=3&&rv>=ls.length*.25?' Частые случаи «выбило стоп, потом цена пошла к цели» — признак слишком близкого стопа: стоп сейчас не меняется, но стоит понаблюдать.':''}</div></div>`)}
 function render(){if(!R)return;const r=R[TF],s=r.sc,P=R['1h'].P;
 $('#pr').innerHTML=f0(R[TF].P,2)+'<small>USDT</small>';const d=R['1d'].d,ch=(R['1d'].P/d[d.length-2].c-1)*100;
-$('#up').textContent=`${ch>=0?'+':''}${ch.toFixed(2)}% за сутки · обновлено ${new Date().toLocaleTimeString('ru-RU')}`;
-$('#tabs').innerHTML=TFS.map(t=>`<button class="${t==TF?'on':''}" data-t="${t}">${t=='1d'?'1D':t}</button>`).join('');
+$('#up').textContent=`${ch>=0?'+':''}${ch.toFixed(2)}% за сутки · обновлено ${new Date().toLocaleTimeString('ru-RU')} · ${CSRC[CSA]||''}`;
+if(CSA)$('#csel').value=CSA;$('#tabs').innerHTML=$('#tvtf').innerHTML=TFS.map(t=>`<button class="${t==TF?'on':''}" data-t="${t}">${t=='1d'?'1D':t}</button>`).join('');renderOB();
 let h='';if(s){const p=s.pl,pos=econ(readHistory()).bal*RISK()/100/(p.sd/((p.lo+p.hi)/2));
 const bars=Object.entries(s.pr).map(([k,v])=>`<div class="pb"><span>${LBL[k].split(' —')[0]}</span><div class="bar"><i style="width:${v*100|0}%"></i></div><b>${v*100|0}%</b></div>`).join('');
 const gs=p.gs==null?'нет данных':p.gs>=8?'комфортно (≥ 8 стопов)':p.gs>=6?'достаточно (6–8)':'мало запаса (< 6 стопов)';
@@ -429,20 +661,28 @@ h=`<div class="p"><div class="sh"><div><h2>${LBL[s.key]}</h2><div class="mu s">$
 <div class="p"><h2>${p.cond?'Если сценарий реализуется · ':'План · '}${p.dir=='LONG'?'Лонг':'Шорт'}</h2>
 <div class="kv"><span>Зона входа с люфтом</span><b>${f0(p.lo)} – ${f0(p.hi)}</b></div>${p.far?`<div class="kv"><span>Дальний ретест</span><b>${f0(p.far[0])} – ${f0(p.far[1])}</b></div>`:''}
 <div class="kv"><span>Технический стоп</span><b>${f0(p.stop)} (${f0(p.sd,1)} п.)</b></div>${pos?`<div class="kv"><span>Позиция под стоп</span><b>${f0(pos)} $</b></div>`:''}
-<div class="kv"><span>Цель</span><b>${f0(p.target)}</b></div><div class="kv"><span>Запас хода</span><b>${f0(p.room)} · ${p.stops.toFixed(1)} стопов</b></div>
+<div class="kv"><span>Цель</span><b>${f0(p.target)}${p.capped?`<br><small>сокращена до ${p.capped} R (уровень ${f0(p.lvlT)}) · работа над ошибками</small>`:''}</b></div><div class="kv"><span>Запас хода</span><b>${f0(p.room)} · ${p.stops.toFixed(1)} стопов</b></div>
 <div class="kv"><span>ATR технический</span><b>${f0(r.at)}</b></div>${expKv(r,s)}<div class="kv"><span>Глобальный канал</span><b>${gs}</b></div></div>
 <div class="p"><h2>Признаки</h2><ul>${s.nt.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
 $('#sc').innerHTML=`<div class="col">${h}</div>`;
 const pool=r.all.filter(x=>x.score>=MD),row=(L,c)=>`<div class="lv ${c}"><div class="h"><b>${f0(L.p)}</b><span class="mu s">${lab(L.score)} · ${L.score.toFixed(0)} · [${L.tf}]</span></div><div class="bar"><i style="width:${L.score}%"></i></div>
-<div class="ch">${[...L.k].sort((a,b)=>KW[b]-KW[a]).map(k=>`<span>${KR[k]}</span>`).join('')}</div><div class="mu s">БПУ ${L.bpu.length} · ложных пробоев ${L.fbs.length} · люфт ≈ ${f0(L.luft,1)}</div></div>`;
+<div class="ch">${[...L.k].sort((a,b)=>KW[b]-KW[a]).map(k=>`<span>${KR[k]}</span>`).join('')}</div><div class="mu s">БПУ ${L.bpu.length} · ложных пробоев ${L.fbs.length} · люфт ≈ ${f0(L.luft,1)}${L.wall?` · в стакане ${f0(L.wall.q,1)} BTC`:''}</div></div>`;
 $('#lv').innerHTML=`<div class="p"><h2>Уровни</h2><h3>Сопротивления</h3>${pool.filter(x=>x.p>r.P).sort((a,b)=>a.p-b.p).slice(0,4).reverse().map(x=>row(x,'r')).join('')}<h3>Поддержки</h3>${pool.filter(x=>x.p<=r.P).sort((a,b)=>b.p-a.p).slice(0,4).map(x=>row(x,'u')).join('')}</div>`;
 const F=FXD;$('#fx').innerHTML=`<div class="p"><h2>Курсы валют</h2>`+(F?[['USD → RUB',F.ur.toFixed(2)+' ₽',`1 ₽ = ${F.ru.toFixed(5)} $`],['RUB → KZT',F.rk.toFixed(3)+' ₸',`1 ₸ = ${F.kr.toFixed(3)} ₽`],['KZT → USD',F.ku.toFixed(6)+' $',`1 $ = ${F.uk.toFixed(2)} ₸`]].map(x=>`<div class="fx"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join(''):'<div class="mu">Курсы недоступны</div>')+'</div>';
 if(!DETAIL)chart(r);refresh()}
-async function load(){if(busy)return;busy=true;$('#rf').classList.add('sp');try{const[a,fx]=await Promise.all([Promise.all(TFS.map(kl)),fxl()]);const D={};TFS.forEach((t,i)=>D[t]=a[i]);R=analyze(D);FXD=fx||FXD;updateForecastHistory();$('#er').style.display='none';render()}
+async function load(){if(busy)return;busy=true;$('#rf').classList.add('sp');try{const[a,fx]=await Promise.all([klAll(),fxl(),obLoad()]);if(TV&&TV.src!==CSA)TV.tf=null;const D={};TFS.forEach((t,i)=>D[t]=a[i]);WOCAP=woCaps(readHistory());R=analyze(D,OB.data);FXD=fx||FXD;updateForecastHistory();$('#er').style.display='none';render();woBackfill()}
 catch(e){$('#er').textContent='Нет данных: '+(e.message||'проверьте интернет');$('#er').style.display='block'}busy=false;$('#rf').classList.remove('sp')}
-$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){TF=t;localStorage.tf=t;render()}};$('#rf').onclick=load;
+$('#tabs').onclick=$('#tvtf').onclick=e=>{const t=e.target.dataset.t;if(t&&t!==TF){TF=t;localStorage.tf=t;render()}};
+$('#obt').classList.toggle('on',OB.on);$('#obt').onclick=()=>{OB.on=!OB.on;localStorage.ob=OB.on?'1':'0';$('#obt').classList.toggle('on',OB.on);tvWalls()};
+$('#fsb').onclick=()=>{const p=$('#tvp'),on=!p.classList.contains('fs');p.classList.toggle('fs',on);document.body.style.overflow=on?'hidden':'';$('#fsb').textContent=on?'✕':'⤢'};
+$('#obp').onclick=e=>{const o=e.target.dataset.o,x=e.target.dataset.x;let ch=false;if(o&&o!==OB.mk){OB.mk=o;localStorage.obm=o;ch=true}
+ if(x){if(OB.ex.has(x)){if(OB.ex.size>1)OB.ex.delete(x)}else OB.ex.add(x);localStorage.obx=JSON.stringify([...OB.ex]);ch=true}
+ if(ch){OB.hist.clear();OB.data=null;renderOB();tvWalls();obLoad(true)}};
+$('#csel').innerHTML=Object.entries(CSRC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('#csel').value=CS;
+$('#wo').onchange=e=>{if(e.target.id==='woc'){localStorage.wo=e.target.checked?'1':'0';WOCAP=woCaps(readHistory());busy=false;load()}};
+$('#csel').onchange=e=>{CS=e.target.value;localStorage.cs=CS;wsClose();busy=false;load()};$('#rf').onclick=load;
 for(const k of['dep','rk']){const i=$('#'+k);i.value=localStorage[k]||'';i.oninput=()=>{localStorage[k]=i.value;R?render():refresh()}}
-addEventListener('resize',()=>{if(R&&!DETAIL)chart(R[TF]);refresh()});addEventListener('hashchange',route);{const c=$('#ln');c.checked=LN_ON();c.onchange=()=>{localStorage.ln=c.checked?'1':'0';R?render():refresh()}}document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});setInterval(()=>{if(!document.hidden)load()},60000);refresh();route();load();
+addEventListener('resize',()=>{if(R&&!DETAIL&&!TV)chart(R[TF]);refresh()});addEventListener('hashchange',route);{const c=$('#ln');c.checked=LN_ON();c.onchange=()=>{localStorage.ln=c.checked?'1':'0';R?render():refresh()}}document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();else wsClose()});setInterval(()=>{if(!document.hidden)load()},60000);refresh();route();load();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 (function(){const c=$('#nn'),x=c.getContext('2d'),red=matchMedia('(prefers-reduced-motion: reduce)').matches;let W,H,N=[],m={x:-999,y:-999};
 function sz(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);N=Array.from({length:Math.min(70,W*H/12000|0)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,p:Math.random()*6}))}
