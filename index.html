@@ -49,14 +49,34 @@ input{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);b
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 #er{display:none;background:rgba(255,61,74,.15);color:var(--rose);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px}
 .ft{margin-top:18px;color:var(--mu);font-size:12px;text-align:center}
+[hidden]{display:none!important}
+.up{color:var(--mint)}.dn{color:var(--rose)}
+.big{font:700 34px/1.05 var(--f);letter-spacing:-.04em}
+canvas.eq{width:100%;height:70px;display:block;margin:10px 0 6px}canvas#tc{width:100%;height:340px;display:block}
+#bal{margin-bottom:14px}
+.chip2{padding:3px 10px;border-radius:7px;font-weight:700;font-size:12px;white-space:nowrap}
+a.tr{display:block;text-decoration:none;color:inherit;padding:10px 0;border-bottom:1px solid rgba(215,173,98,.12)}a.tr:active{background:rgba(215,173,98,.06)}
+.tr .t1,.tr .t2{display:flex;justify-content:space-between;align-items:center;gap:8px}.tr .t1{font-size:13px}.tr .t2{color:var(--mu);font-size:12px;margin-top:4px}
+.tr .go{font-style:normal;color:var(--cy);font-size:16px;margin-left:4px}
+details{margin:8px 0}summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);font-size:13px;list-style:none}
+summary::-webkit-details-marker{display:none}summary>span:first-child{flex:1}summary::after{content:'▾';color:var(--cy)}details[open]>summary::after{content:'▴'}
+details details{margin:6px 0 6px 8px}details>a.tr{padding-left:6px;padding-right:6px}
+.back{display:inline-block;color:var(--cy);text-decoration:none;font-weight:700;padding:10px 0 12px;font-size:15px}
+.warn{color:var(--amb);font-size:12px;margin-top:8px}
+.why p{margin:6px 0;font-size:13px}.why h3{margin-top:14px}
+.kv small{color:var(--mu);font-weight:500}
+.sh>.chip2{align-self:flex-start}
+.kv .up,.kv b.up{color:var(--mint)}.kv .dn,.kv b.dn{color:var(--rose)}
+.M{background:rgba(164,154,135,.16);color:var(--mu)}
 </style></head><body><canvas id="nn"></canvas>
-<div class="w"><header><div><div class="brand-row"><img class="brand-icon" src="icon-180.png?v=2" alt="S13"><span class="mu s">S13 · торговля от уровней</span></div><div class="pr" id="pr">…</div><div class="mu s" id="up">Загрузка…</div></div>
+<div class="w" id="mv"><header><div><div class="brand-row"><img class="brand-icon" src="icon-180.png?v=2" alt="S13"><span class="mu s">S13 · торговля от уровней</span></div><div class="pr" id="pr">…</div><div class="mu s" id="up">Загрузка…</div></div>
 <button id="rf" aria-label="Обновить">↻</button></header>
-<nav id="tabs"></nav><div id="er"></div>
+<nav id="tabs"></nav><div id="er"></div><div id="bal"></div>
 <div class="g"><div class="col"><div class="p c"><canvas id="cv"></canvas></div><div id="sc"></div><div id="lv"></div></div>
-<aside class="col"><div id="fx"></div><div class="p"><h2>Риск</h2><div class="f2"><label class="mu s">Депозит, $<input id="dep" type="number" inputmode="decimal" placeholder="5000"></label>
+<aside class="col"><div id="fx"></div><div class="p"><h2>Риск</h2><div class="f2"><label class="mu s">Стартовый баланс, $<input id="dep" type="number" inputmode="decimal" placeholder="1000"></label>
 <label class="mu s">Риск, %<input id="rk" type="number" inputmode="decimal" placeholder="1"></label></div></div><div id="stats"></div></aside></div>
 <p class="ft">Аналитика по формализованной логике S13 Trading. Не является инвестиционной рекомендацией.</p></div>
+<div class="w" id="dv" hidden></div>
 <script>
 //ANALYSIS_START
 const TFS=['15m','1h','4h','1d'],RK={'15m':0,'1h':1,'4h':2,'1d':3},TFB=[0,4,10,16],HB=[0,6,12,18];
@@ -147,7 +167,37 @@ for(const t of TFS)R[t]=evalTF(P[t],combine(t,raw,P),t);return R}
 //ANALYSIS_END
 const $=s=>document.querySelector(s);let TF=localStorage.tf||'1h',R=null,FXD=null,busy=false;
 const HISTORY_KEY='s13_forecast_history_v1',MAX_BARS={'15m':96,'1h':72,'4h':42,'1d':30};
+const ST_RU={pending:'Ждёт входа',open:'В позиции',win:'Цель достигнута',loss:'Стоп',expired:'Истёк',ambiguous:'Неоднозначно',missed:'Без входа',cancelled:'Отменена'};
+const ST_LONG={pending:'Цена ещё не вошла в зону входа',open:'Позиция открыта, ждём цель или стоп',win:'Цена дошла до цели',loss:'Цена дошла до стопа',expired:'Срок наблюдения истёк: ни цель, ни стоп не достигнуты',ambiguous:'В одной свече были и стоп, и цель: порядок неизвестен, в баланс не включена',missed:'Цель или стоп достигнуты без входа в зону — сделка не открывалась',cancelled:'Ордер снят автоматически: картина изменилась, вход больше не нужен'};
+const stc=s=>s==='win'?'L':s==='loss'?'S':s==='cancelled'?'M':'W',nmT=t=>t==='1d'?'1D':t,isFin=x=>x.status==='win'||x.status==='loss';
 const readHistory=()=>{try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return[]}};
+const rd=(v,k=2)=>Math.round(v*10**k)/10**k;
+const START=()=>{const v=+localStorage.dep;return v>0?v:1000},RISK=()=>{const v=+localStorage.rk;return v>0?v:1};
+const fm=v=>'$'+f0(v,2),fs=v=>(v>0?'+':v<0?'−':'')+'$'+f0(Math.abs(v),2),fp=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%';
+const fT=(t,y)=>new Date(t).toLocaleString('ru-RU',y?{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const fD=ms=>{const m=Math.max(0,Math.round(ms/6e4)),h=Math.floor(m/60),d=Math.floor(h/24);return d?`${d} д ${h%24} ч`:h?`${h} ч ${m%60} мин`:`${m} мин`};
+const plur=n=>n%10===1&&n%100!==11?'сделка':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'сделки':'сделок';
+const setH=(sel,h)=>{const el=$(sel);if(el&&el._h!==h){el.innerHTML=h;el._h=h}};
+const mkSnap=(d,i)=>d.slice(Math.max(0,i-23),i+1).map(c=>[c.t,rd(c.o,1),rd(c.h,1),rd(c.l,1),rd(c.c,1)]);
+function mkWhy(r,s){const L=s.L,p=s.pl;return{key:s.key,label:LBL[s.key],conf:s.conf,pr:{bounce:rd(s.pr.bounce,3),break:rd(s.pr.break,3),acc:rd(s.pr.acc,3)},st:s.st,mode:p.mode,cond:!!p.cond,P:rd(r.P),atr:rd(r.atr),
+ lvl:{p:rd(L.p),tf:L.tf,score:rd(L.score,0),k:[...L.k],bpu:L.bpu.length,fbs:L.fbs.length,luft:rd(L.luft,1),htf:L.htf},
+ nt:s.nt.slice(2+(L.htf.length?1:0)),gs:p.gs==null?null:rd(p.gs,1),room:rd(p.room),stops:rd(p.stops,1)}}
+const PEND_BARS={'15m':32,'1h':24,'4h':12,'1d':6},BAR_MS={'15m':9e5,'1h':36e5,'4h':144e5,'1d':864e5};
+/* Автоотмена ордера, который ждёт входа. Очень сильные уровни (подтверждены старшим ТФ) живут дольше и не отменяются из-за ухода цены. */
+function cancelReason(it,age){
+ const r=R[it.tf];if(!r||age<1)return null;
+ const lg=it.dir==='LONG',P=r.P,atr=r.atr,w=it.why,lp=(w&&w.lvl&&w.lvl.p)||it.entry,sc=(w&&w.lvl&&w.lvl.score)||0,strong=sc>=VS&&w&&w.lvl.htf.length>0,
+ P0=w&&w.P!=null?w.P:(it.snap&&it.snap.length?it.snap[it.snap.length-1][4]:null),span=Math.abs(it.target-it.entry),
+ pg=p=>span>0?(lg?p-it.entry:it.entry-p)/span:0,dist=Math.abs(P-it.entry)/atr,dist0=P0!=null?Math.abs(P0-it.entry)/atr:0;
+ const lim=PEND_BARS[it.tf]*(strong?3:1);
+ if(age>=lim)return['слишком долго ждали',`Ордер ждал входа ${age} свечей ${nmT(it.tf)} (лимит ${lim}), цена так и не пришла в зону. Чем дольше ожидание, тем сильнее изменилась картина, поэтому заявка снята.`];
+ if(!strong&&P0!=null&&pg(P)>=.5&&pg(P)-pg(P0)>=.25)return['цена прошла полпути к цели',`Цена прошла больше половины пути к цели без нас (сейчас ${f0(P)}). Идея отработала мимо входа, оставшийся запас хода уже не оправдывает риск.`];
+ if(dist>Math.max(strong?8:4,dist0+(strong?5:2.5)))return['цена ушла от зоны',`Цена ушла от зоны входа на ${dist.toFixed(1)} ATR (при сигнале было ${dist0.toFixed(1)}). Возврат к уровню маловероятен или будет уже в другой картине.`];
+ if(!r.all.some(L=>Math.abs(L.p-lp)<=.6*atr&&L.score>=MD))return['уровень потерял значимость',`Уровень ${f0(lp)} больше не входит в число значимых: структура графика изменилась, основа для входа исчезла.`];
+ const s=r.sc,m=w&&w.mode;
+ if(s&&s.L&&m&&Math.abs(s.L.p-lp)<=.6*atr&&s.conf>=55&&((s.key==='break'&&m==='bounce')||(s.key==='bounce'&&(m==='break'||m==='retest'))))
+  return['сценарий на уровне сменился',`На этом же уровне алгоритм теперь с уверенностью ${s.conf}% ждёт «${LBL[s.key].split(' —')[0].toLowerCase()}», а сделка была рассчитана на ${m==='bounce'?'отбой':'пробой'}.`];
+ return null}
 function updateForecastHistory(){
  const history=readHistory();
  for(const it of history){
@@ -162,27 +212,150 @@ function updateForecastHistory(){
    if(sh&&th){it.status='ambiguous';it.closedAt=c.t;break}
    if(th){it.status='win';it.closedAt=c.t;break}
    if(sh){it.status='loss';it.closedAt=c.t;break}}
+  if(it.status==='pending'){const cr=cancelReason(it,future.length);if(cr){const lt=(R[it.tf]&&R[it.tf].d||[]).slice(-1)[0];it.status='cancelled';it.cancelShort=cr[0];it.cancelText=cr[1];it.cancelledAt=lt?lt.t:Date.now();it.closedAt=it.cancelledAt}}
   if((it.status==='pending'||it.status==='open')&&future.length>=MAX_BARS[it.tf])it.status='expired'}
  for(const tf of TFS){const r=R[tf],s=r?.sc;if(!r||!s||!s.dir||!s.pl)continue;
   const c=r.d[r.d.length-1],id=tf+':'+c.t,pl=s.pl,mid=(pl.lo+pl.hi)/2;
   if(history.some(x=>x.id===id))continue;
   if(history.some(x=>x.tf===tf&&x.dir===s.dir&&(x.status==='pending'||x.status==='open')&&Math.abs((x.lo+x.hi)/2-mid)/mid<.001))continue; // тот же сигнал уже отслеживается
-  history.push({id,tf,time:c.t,dir:s.dir,entry:mid,lo:pl.lo,hi:pl.hi,stop:pl.stop,target:pl.target,confidence:s.conf,status:'pending'})}
- try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-1000)))}catch(e){}}
-function renderStats(){
- const hs=readHistory(),fin=hs.filter(x=>x.status==='win'||x.status==='loss'),wins=fin.filter(x=>x.status==='win').length,acc=fin.length?Math.round(wins/fin.length*100):null,
- live=hs.filter(x=>x.status==='pending'||x.status==='open').length,nm=t=>t==='1d'?'1D':t,
- rows=TFS.map(tf=>{const d=hs.filter(x=>x.tf===tf&&(x.status==='win'||x.status==='loss')),w=d.filter(x=>x.status==='win').length;
-  return `<div class="kv"><span>${nm(tf)}</span><b>${d.length?Math.round(w/d.length*100)+'%':'нет данных'} · ${w}/${d.length}</b></div>`}).join(''),
- ST_RU={pending:'Ждёт входа',open:'В позиции',win:'Цель достигнута',loss:'Стоп',expired:'Истёк',ambiguous:'Неоднозначно',missed:'Без входа'},
- recent=hs.slice().reverse().slice(0,8).map(x=>`<div class="kv"><span>${nm(x.tf)} · ${x.dir==='LONG'?'Лонг':'Шорт'} · ${new Date(x.time).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><b class="${x.status==='win'?'L':x.status==='loss'?'S':'W'}">${ST_RU[x.status]||x.status}</b></div>`).join('');
- $('#stats').innerHTML=`<div class="p"><div class="sh"><div><h2>Статистика прогнозов</h2><div class="mu s">Только сигналы, где вход был исполнен</div></div>
+  if(history.some(x=>x.status==='cancelled'&&x.tf===tf&&x.dir===s.dir&&Math.abs((x.lo+x.hi)/2-mid)/mid<.002&&x.cancelledAt>c.t-PEND_BARS[tf]*BAR_MS[tf]))continue; // идею только что сняли — не создаём заново
+  history.push({id,tf,time:c.t,dir:s.dir,entry:mid,lo:pl.lo,hi:pl.hi,stop:pl.stop,target:pl.target,confidence:s.conf,status:'pending',why:mkWhy(r,s),snap:mkSnap(r.d,r.d.length-1)})}
+ for(const it of history)if(!it.snap){const d=R[it.tf]?.d||[],i=d.findIndex(c=>c.t===it.time);if(i>=0)it.snap=mkSnap(d,i)}   // дозаполняем свечи у старых записей
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-500)))}catch(e){}}
+
+/* ── деньги: виртуальный счёт. Риск = % от баланса на момент входа; цель = риск × R:R; стоп = −риск ── */
+function econ(hs){
+ const start=START(),rk=RISK()/100,T=hs.map(x=>({...x})),map=new Map(T.map(x=>[x.id,x]));
+ const fill=(x,bal)=>{const d=Math.abs(x.entry-x.stop);x.rr=d>0?Math.abs(x.target-x.entry)/d:0;x.stopPct=d/x.entry;x.balAt=bal;x.risk=bal*rk;x.pos=x.stopPct>0?x.risk/x.stopPct:0;x.lev=bal>0?x.pos/bal:0;x.gain=x.risk*x.rr};
+ const opened=T.filter(x=>x.openedAt).sort((a,b)=>a.openedAt-b.openedAt||a.time-b.time);
+ for(const x of opened){
+  let bal=start;for(const y of opened){if(y===x)break;if(y.pnl!=null&&y.closedAt&&y.closedAt<x.openedAt)bal+=y.pnl}
+  fill(x,bal);x.pnl=x.status==='win'?x.gain:x.status==='loss'?-x.risk:(x.status==='ambiguous'||x.status==='expired')?0:null}
+ const closed=opened.filter(isFin).sort((a,b)=>a.closedAt-b.closedAt);
+ let bal=start,peak=start,dd=0;const curve=[start];
+ for(const x of closed){bal+=x.pnl;x.balAfter=bal;curve.push(bal);peak=Math.max(peak,bal);dd=Math.max(dd,peak-bal)}
+ for(const x of T)if(!x.openedAt)fill(x,bal);
+ const wins=closed.filter(x=>x.status==='win').length;
+ return{T,map,start,bal,pnl:bal-start,curve,dd,ddPct:peak?dd/peak*100:0,wins,losses:closed.length-wins,n:closed.length,openN:T.filter(x=>x.status==='open').length,last5:closed.slice(-5).reduce((s,x)=>s+x.pnl,0)}}
+
+function drawEq(E){const cv=$('#eq');if(!cv||!cv.clientWidth)return;const dpr=devicePixelRatio||1,W=cv.clientWidth,H=70;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const pts=E.curve,n=pts.length;let lo=Math.min(...pts,E.start),hi=Math.max(...pts,E.start);if(hi-lo<E.start*.004){hi+=E.start*.002;lo-=E.start*.002}const pd=(hi-lo)*.15;hi+=pd;lo-=pd;
+ const X=i=>n>1?4+i*(W-8)/(n-1):W/2,Y=v=>H-4-(v-lo)/(hi-lo)*(H-8),c=E.bal>=E.start?'#16d97f':'#ff3d4a';
+ g.strokeStyle='rgba(215,173,98,.35)';g.setLineDash([3,4]);g.beginPath();g.moveTo(0,Y(E.start));g.lineTo(W,Y(E.start));g.stroke();g.setLineDash([]);
+ if(n<2){g.fillStyle='#a49a87';g.font='11px ui-monospace,Menlo,monospace';g.textAlign='center';g.fillText('График появится после первой закрытой сделки',W/2,Y(E.start)-10);return}
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,rgba(c,.28));gr.addColorStop(1,rgba(c,0));
+ g.beginPath();pts.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.strokeStyle=c;g.lineWidth=2;g.lineJoin='round';g.stroke();
+ g.lineTo(X(n-1),H);g.lineTo(X(0),H);g.closePath();g.fillStyle=gr;g.fill();
+ g.fillStyle=c;g.beginPath();g.arc(X(n-1),Y(pts[n-1]),3.5,0,6.3);g.fill()}
+function renderBalance(){const E=econ(readHistory()),up=E.pnl>0,dn=E.pnl<0,cls=up?'up':dn?'dn':'mu',pct=E.start?E.pnl/E.start*100:0;
+ setH('#bal',`<div class="p"><div class="sh"><div><h2>Торговый баланс</h2><div class="mu s">Виртуальный счёт · риск ${RISK()}% на сделку</div></div>
+ <span class="chip2 ${up?'L':dn?'S':'W'}">${up?'▲ растёт':dn?'▼ снижается':'без изменений'}</span></div>
+ <div class="big" style="margin-top:8px">${fm(E.bal)}</div><div class="${cls}" style="font-weight:700">${fs(E.pnl)} · ${fp(pct)} с начала</div>
+ <canvas class="eq" id="eq"></canvas>
+ <div class="kv"><span>Стартовый баланс</span><b>${fm(E.start)}</b></div>
+ <div class="kv"><span>Закрыто сделок (цель / стоп)</span><b>${E.n} (${E.wins} / ${E.losses})</b></div>
+ <div class="kv"><span>Последние 5 закрытых</span><b class="${E.last5>0?'up':E.last5<0?'dn':''}">${E.n?fs(E.last5):'—'}</b></div>
+ <div class="kv"><span>Макс. просадка</span><b>${E.dd?`−${fm(E.dd)} (${E.ddPct.toFixed(1)}%)`:'—'}</b></div>
+ <div class="kv"><span>В позиции сейчас</span><b>${E.openN}</b></div>
+ <div class="mu s" style="margin-top:6px">Расчёт без комиссий и проскальзывания. Баланс меняют только сделки со статусом «цель» или «стоп». Стартовый баланс и риск задаются в блоке «Риск».</div></div>`);
+ if(!DETAIL)drawEq(E)}
+
+/* ── список сделок и архив ── */
+const OPEN=new Set();
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){e.target.open?OPEN.add(k):OPEN.delete(k)}},true);
+function rowHTML(x){const pn=isFin(x)?`<b class="${x.pnl>0?'up':'dn'}">${fs(x.pnl)}</b>`:x.status==='cancelled'?`<span>${x.cancelShort||'снята'}</span>`:`<span>риск ${fm(x.risk)}</span>`;
+ return `<a class="tr" href="#t=${encodeURIComponent(x.id)}"><div class="t1"><span>${nmT(x.tf)} · ${x.dir==='LONG'?'Лонг':'Шорт'} · ${fT(x.time)}</span><span class="chip2 ${stc(x.status)}">${ST_RU[x.status]||x.status}</span></div>
+ <div class="t2"><span>вход ${f0(x.entry)} · R:R 1:${x.rr.toFixed(1)}</span><span>${pn} <i class="go">›</i></span></div></a>`}
+function renderStats(){const E=econ(readHistory()),hs=E.T,fin=hs.filter(isFin),wins=fin.filter(x=>x.status==='win').length,acc=fin.length?Math.round(wins/fin.length*100):null,
+ live=hs.filter(x=>x.status==='pending'||x.status==='open').length,
+ rows=TFS.map(tf=>{const d=hs.filter(x=>x.tf===tf&&isFin(x)),w=d.filter(x=>x.status==='win').length;
+  return `<div class="kv"><span>${nmT(tf)}</span><b>${d.length?Math.round(w/d.length*100)+'%':'нет данных'} · ${w}/${d.length}</b></div>`}).join(''),
+ all=hs.slice().sort((a,b)=>b.time-a.time),recent=all.slice(0,6),arch=all.slice(6),days={};
+ for(const x of arch){const k=new Date(x.time).toLocaleDateString('ru-RU');(days[k]=days[k]||[]).push(x)}
+ const archIn=Object.entries(days).map(([k,a])=>{const s=a.reduce((t,x)=>t+(isFin(x)?x.pnl:0),0),key='d:'+k;
+  return `<details data-k="${key}"${OPEN.has(key)?' open':''}><summary><span>${k} · ${a.length} ${plur(a.length)}</span><span class="${s>0?'up':s<0?'dn':'mu'}">${s?fs(s):'$0.00'}</span></summary>${a.map(rowHTML).join('')}</details>`}).join('');
+ const archBlock=arch.length?`<details data-k="arch"${OPEN.has('arch')?' open':''}><summary><span>Архив сделок · ${arch.length}</span></summary>${archIn}</details>`:'';
+ setH('#stats',`<div class="p"><div class="sh"><div><h2>Статистика прогнозов</h2><div class="mu s">Только сигналы, где вход был исполнен</div></div>
  <div class="cf"><b>${acc===null?'—':acc+'%'}</b><span class="mu s">точность</span></div></div>
  <div class="kv"><span>Завершено</span><b>${fin.length}</b></div><div class="kv"><span>Успешных / убыточных</span><b>${wins} / ${fin.length-wins}</b></div>
  <div class="kv"><span>Отслеживается сейчас</span><b>${live}</b></div>
+ <div class="kv"><span>Отменено автоматически</span><b>${hs.filter(x=>x.status==='cancelled').length}</b></div>
  ${fin.length&&fin.length<30?'<div class="mu s">Выборка мала (меньше 30 сделок) — процент ненадёжен.</div>':''}
- <h3>По таймфреймам</h3>${rows}<h3>Последние сигналы</h3>${recent||'<div class="mu s">История заполнится по мере появления сигналов.</div>'}
- <div class="mu s" style="margin-top:8px">Хранится в этом приложении на устройстве. Если удалить иконку с экрана, история пропадёт.</div></div>`}
+ <h3>По таймфреймам</h3>${rows}<h3>Сделки · нажмите, чтобы открыть подробности</h3>${recent.map(rowHTML).join('')||'<div class="mu s">История заполнится по мере появления сигналов.</div>'}${archBlock}
+ <div class="mu s" style="margin-top:8px">Хранится в этом приложении на устройстве. Если удалить иконку с экрана, история пропадёт.</div></div>`)}
+
+/* ── страница сделки ── */
+let DETAIL=null,SY=0;
+function tradeCandles(x){const d=R&&R[x.tf]&&R[x.tf].d,i=d?d.findIndex(c=>c.t===x.time):-1;
+ if(i>=0){let e=d.length-1;if(x.closedAt){const j=d.findIndex(c=>c.t===x.closedAt);if(j>=0)e=Math.min(d.length-1,j+8)}
+  const s=Math.max(0,i-25);if(e-s>140)e=s+140;return{cs:d.slice(s,e+1),i0:i-s,live:true}}
+ if(x.snap&&x.snap.length){const cs=x.snap.map(a=>({t:a[0],o:a[1],h:a[2],l:a[3],c:a[4]}));return{cs,i0:cs.length-1,live:false}}
+ return null}
+function drawTrade(x){const cv=$('#tc');if(!cv||!cv.clientWidth)return;const dpr=devicePixelRatio||1,W=cv.clientWidth,H=340;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ g.font='10px ui-monospace,"SF Mono",Menlo,Consolas,monospace';g.textBaseline='middle';
+ const tc=tradeCandles(x);if(!tc){g.fillStyle='#a49a87';g.textAlign='left';g.fillText('Свечи для этой сделки недоступны',10,20);return}
+ const{cs,i0}=tc,n=cs.length,ex=3,lg=x.dir==='LONG';
+ let hi=Math.max(...cs.map(c=>c.h),x.hi,x.target,x.stop),lo=Math.min(...cs.map(c=>c.l),x.lo,x.target,x.stop);const pd=(hi-lo)*.08;hi+=pd;lo-=pd;
+ const pw=W-60,bw=pw/(n+ex),X=i=>(i+.5)*bw,Y=p=>H-8-(p-lo)/(hi-lo)*(H-16),ix=t=>t?cs.findIndex(c=>c.t===t):-1,io=ix(x.openedAt),ic=ix(x.closedAt);
+ const lab=(t,xx,yy,col,al)=>{g.textAlign=al||'left';const w=g.measureText(t).width,x0=al==='right'?xx-w:al==='center'?xx-w/2:xx;g.fillStyle='rgba(5,5,5,.78)';g.fillRect(x0-3,yy-7,w+6,14);g.fillStyle=col;g.fillText(t,xx,yy)};
+ for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);g.strokeStyle='rgba(215,173,98,.08)';g.beginPath();g.moveTo(0,y);g.lineTo(pw,y);g.stroke();g.fillStyle='#a49a87';g.textAlign='left';g.fillText(f0(p),pw+5,y)}
+ const xs=X(i0),xe=ic>=0?X(ic):pw,zr=(a,b,col)=>{const y1=Y(Math.max(a,b)),y2=Y(Math.min(a,b));g.fillStyle=col;g.fillRect(xs,y1,xe-xs,Math.max(1,y2-y1))};
+ zr(x.entry,x.target,'rgba(22,217,127,.14)');zr(x.entry,x.stop,'rgba(255,61,74,.14)');
+ g.fillStyle='rgba(215,173,98,.22)';g.fillRect(xs,Y(x.hi),pw-xs,Math.max(2,Y(x.lo)-Y(x.hi)));
+ cs.forEach((c,i)=>{const col=c.c>=c.o?'#16d97f':'#ff3d4a',xx=X(i);g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(xx,Y(c.h));g.lineTo(xx,Y(c.l));g.stroke();
+  g.fillStyle=rgba(col,.85);const t=Y(Math.max(c.o,c.c)),h=Math.max(1,Math.abs(Y(c.o)-Y(c.c)));g.fillRect(xx-bw*.35,t,bw*.7,h)});
+ const ln=(p,col,dash)=>{g.strokeStyle=col;g.lineWidth=1.4;g.setLineDash(dash);g.beginPath();g.moveTo(xs,Y(p));g.lineTo(pw,Y(p));g.stroke();g.setLineDash([]);g.lineWidth=1};
+ ln(x.target,'#16d97f',[6,4]);ln(x.stop,'#ff3d4a',[6,4]);ln(x.entry,'#d7ad62',[]);
+ g.strokeStyle='rgba(215,173,98,.6)';g.setLineDash([2,4]);g.beginPath();g.moveTo(xs,4);g.lineTo(xs,H-4);g.stroke();g.setLineDash([]);
+ lab('сигнал',xs+5,10,'#d7ad62');lab('тейк',pw-4,Y(x.target)+(lg?-10:10),'#16d97f','right');lab('стоп',pw-4,Y(x.stop)+(lg?10:-10),'#ff3d4a','right');
+ if(io>=0){const xx=X(io),yy=Y(x.entry);g.fillStyle='#d7ad62';g.beginPath();if(lg){g.moveTo(xx,yy);g.lineTo(xx-6,yy+11);g.lineTo(xx+6,yy+11)}else{g.moveTo(xx,yy);g.lineTo(xx-6,yy-11);g.lineTo(xx+6,yy-11)}g.closePath();g.fill();lab('вход',xx-9,yy+(lg?14:-14),'#d7ad62','right')}
+ if(ic>=0&&isFin(x)){const w=x.status==='win',p=w?x.target:x.stop,col=w?'#16d97f':'#ff3d4a',xx=X(ic),yy=Y(p);g.fillStyle=col;g.strokeStyle='#050505';g.beginPath();g.arc(xx,yy,5.5,0,6.3);g.fill();g.stroke();lab('выход',xx,yy+(p>x.entry?-15:15),col,'center')}
+ if(ic>=0&&x.status==='cancelled'){const xx=X(ic),yy=Y(x.entry);g.strokeStyle='#a49a87';g.lineWidth=2;g.beginPath();g.moveTo(xx-5,yy-5);g.lineTo(xx+5,yy+5);g.moveTo(xx+5,yy-5);g.lineTo(xx-5,yy+5);g.stroke();g.lineWidth=1;lab('отмена',xx,yy+(lg?-16:16),'#a49a87','center')}
+ const tag=(p,col)=>{g.fillStyle=col;g.fillRect(pw+1,Y(p)-8,58,16);g.fillStyle='#100d08';g.textAlign='left';g.fillText(f0(p),pw+4,Y(p))};
+ tag(x.target,'#16d97f');tag(x.stop,'#ff3d4a');tag(x.entry,'#d7ad62');
+ lab(`${lg?'Лонг':'Шорт'} ${nmT(x.tf)} · R:R 1:${x.rr.toFixed(1)}${tc.live?'':' · снимок на момент сигнала'}`,6,H-10,'#e6cf9f')}
+function whyHTML(x){const w=x.why,lg=x.dir==='LONG';
+ if(!w)return `<p class="mu s">Подробный разбор для этой сделки не сохранён: она появилась до обновления приложения. Известно только: уверенность алгоритма ${x.confidence}%, вход в зоне ${f0(x.lo)}–${f0(x.hi)}, стоп ${f0(x.stop)}, цель ${f0(x.target)}. Все новые сделки сохраняются с полным объяснением.</p>`;
+ const L=w.lvl,kinds=L.k.slice().sort((a,b)=>KW[b]-KW[a]).map(k=>KR[k]).join(', '),
+ mode={bounce:lg?'отбой вверх от поддержки':'отбой вниз от сопротивления',retest:'ретест пробитого уровня и продолжение '+(lg?'роста':'падения'),break:'пробой уровня '+(lg?'вверх':'вниз')}[w.mode]||'движение от уровня',
+ bars=Object.entries(w.pr).map(([k,v])=>`<div class="pb"><span>${LBL[k].split(' —')[0]}</span><div class="bar"><i style="width:${v*100|0}%"></i></div><b>${v*100|0}%</b></div>`).join(''),
+ d=Math.abs(x.entry-x.stop),gs=w.gs==null?'':` Запас хода в глобальном канале (4h/1D) — ${w.gs.toFixed(1)} стопа: ${w.gs>=8?'комфортно':w.gs>=6?'достаточно':'мало, локальная торговля нежелательна'}.`;
+ return `<p><b>${lg?'Лонг':'Шорт'} ${nmT(x.tf)}.</b> Алгоритм ждал: ${mode} у уровня ${f0(L.p)}. Главным сценарием на тот момент был «${w.label}», уверенность ${w.conf}%.${w.cond?' Сделка условная: сначала нужно дождаться проявления лимитного игрока на уровне.':''}</p>
+ <h3>Уровень</h3><div class="kv"><span>Цена уровня</span><b>${f0(L.p)} [${nmT(L.tf)}]</b></div><div class="kv"><span>Сила</span><b>${lab(L.score)} · ${L.score}/100</b></div>
+ <div class="kv"><span>Виды</span><b>${kinds}</b></div><div class="kv"><span>Подтверждений (БПУ)</span><b>${L.bpu}</b></div><div class="kv"><span>Ложных пробоев</span><b>${L.fbs}</b></div>
+ <div class="kv"><span>Люфт</span><b>≈ ${f0(L.luft,1)} п.</b></div>${L.htf.length?`<div class="kv"><span>Совпадает со старшим ТФ</span><b>${L.htf.map(nmT).join(', ')}</b></div>`:''}
+ <h3>Что делала цена</h3><p>${STR[w.st][0].toUpperCase()+STR[w.st].slice(1)}. Цена в момент сигнала — ${f0(w.P)}.</p>
+ <h3>Вероятности сценариев</h3>${bars}
+ ${w.nt.length?`<h3>Признаки, повлиявшие на решение</h3><ul>${w.nt.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
+ <h3>Почему такие стоп и цель</h3><p>Стоп стоит за уровнем на величину люфта (${f0(L.luft,1)} п.) плюс 0,25 ATR (${f0(w.atr*.25,1)} п.): ${f0(d,1)} п. от точки входа. Цель — ближайший сильный уровень ${f0(x.target)}; до неё ${f0(w.room)} п., то есть ${w.stops.toFixed(1)} стопа.${gs}</p>`}
+function renderDetail(){const E=econ(readHistory()),x=E.map.get(DETAIL);
+ if(!x){setH('#dv','<a class="back" href="#">‹ Назад</a><div class="p"><h2>Сделка не найдена</h2><div class="mu s">Возможно, история была очищена.</div></div>');return}
+ const lg=x.dir==='LONG',fin=isFin(x),kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`,dist=Math.abs(x.entry-x.stop),gd=Math.abs(x.target-x.entry),
+ P=R&&R[x.tf]?R[x.tf].P:null,flo=x.status==='open'&&P?(lg?1:-1)*(P-x.entry)/x.entry*x.pos:null,
+ big=fin?`<div class="big ${x.pnl>0?'up':'dn'}">${fs(x.pnl)}</div><div class="mu s">${fp(x.pnl/x.balAt*100)} к балансу</div>`:`<div class="big mu" style="font-size:24px">${ST_RU[x.status]}</div>${x.status==='cancelled'?`<p style="margin:8px 0 2px;font-size:13px"><b>Почему отменена:</b> ${x.cancelText||'картина изменилась.'}</p><div class="mu s">Позиция не открывалась, баланс не менялся. Отмена: ${fT(x.cancelledAt,1)}.</div>`:''}`;
+ setH('#dv',`<a class="back" href="#">‹ Назад</a>
+ <div class="sh" style="margin-bottom:12px"><div><div class="mu s">Сделка · BTC/USDT</div><h2 style="font-size:22px;margin:2px 0">${lg?'Лонг':'Шорт'} · ${nmT(x.tf)}</h2><div class="mu s">${fT(x.time,1)}</div></div><span class="chip2 ${stc(x.status)}" style="align-self:flex-start">${ST_RU[x.status]}</span></div>
+ <div class="col"><div class="p c"><canvas id="tc"></canvas></div>
+ <div class="p"><h2>Результат</h2><div class="mu s" style="margin-bottom:8px">${ST_LONG[x.status]}</div>${big}
+  ${flo!=null?kv('Плавающий результат',`<span class="${flo>=0?'up':'dn'}">${fs(flo)}</span>`):''}
+  ${kv(fin||x.openedAt?'Баланс до сделки':'Баланс (оценка)',fm(x.balAt))}${fin?kv('Баланс после сделки',`<span class="${x.pnl>=0?'up':'dn'}">${fm(x.balAfter)}</span>`):''}</div>
+ <div class="p"><h2>Параметры сделки</h2>
+  ${kv('Точка входа',f0(x.entry))}${kv('Зона входа с люфтом',`${f0(x.lo)} – ${f0(x.hi)}`)}
+  ${kv('Стоп-лосс',`${f0(x.stop)} <small>(−${f0(dist,1)} п. · ${(x.stopPct*100).toFixed(2)}%)</small>`)}
+  ${kv('Тейк-профит',`${f0(x.target)} <small>(+${f0(gd,1)} п. · ${(gd/x.entry*100).toFixed(2)}%)</small>`)}
+  ${kv('Риск : прибыль',`1 : ${x.rr.toFixed(2)}`)}
+  ${kv('Риск в сделке',`${fm(x.risk)} <small>(${RISK()}% от ${fm(x.balAt)})</small>`)}
+  ${kv('Возможная прибыль',`<span class="up">+${fm(x.gain)}</span>`)}${kv('Возможный убыток',`<span class="dn">−${fm(x.risk)}</span>`)}
+  ${kv('Объём позиции',`${fm(x.pos)} <small>· плечо ${x.lev.toFixed(1)}×</small>`)}${kv('Уверенность алгоритма',x.confidence+'%')}
+  ${kv('Сигнал',fT(x.time,1))}${kv('Вход',x.openedAt?fT(x.openedAt,1):'—')}${kv('Закрытие',x.closedAt&&x.openedAt?fT(x.closedAt,1):'—')}${x.status==='cancelled'?kv('Отмена',fT(x.cancelledAt,1)):''}${x.closedAt&&x.openedAt?kv('Длительность',fD(x.closedAt-x.openedAt)):''}
+  ${x.rr<1.5?'<div class="warn">Соотношение риск/прибыль ниже 1 : 1.5 — до цели небольшой запас хода.</div>':''}
+  <div class="mu s" style="margin-top:6px">Вход считается по середине зоны. Расчёт без комиссий.</div></div>
+ <div class="p why"><h2>Почему сделка совершена</h2>${whyHTML(x)}</div></div>`);
+ drawTrade(x)}
+function route(){const m=location.hash.match(/^#t=(.+)$/),id=m?decodeURIComponent(m[1]):null;
+ if(id){if(!DETAIL)SY=scrollY;DETAIL=id;$('#mv').hidden=true;$('#dv').hidden=false;renderDetail();scrollTo(0,0)}
+ else{const was=DETAIL;DETAIL=null;$('#dv').hidden=true;$('#mv').hidden=false;if(was){if(R)chart(R[TF]);refresh();scrollTo(0,SY)}}}
+function refresh(){renderBalance();renderStats();if(DETAIL)renderDetail()}
 
 async function jget(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
 async function kl(tf){for(const h of['https://api.binance.com','https://data-api.binance.vision']){try{const j=await jget(`${h}/api/v3/klines?symbol=BTCUSDT&interval=${tf}&limit=700`);return j.map(r=>({t:r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]}))}catch(e){}}throw new Error('Binance недоступен')}
@@ -212,7 +385,7 @@ function render(){if(!R)return;const r=R[TF],s=r.sc,P=R['1h'].P;
 $('#pr').innerHTML=f0(R[TF].P,2)+'<small>USDT</small>';const d=R['1d'].d,ch=(R['1d'].P/d[d.length-2].c-1)*100;
 $('#up').textContent=`${ch>=0?'+':''}${ch.toFixed(2)}% за сутки · обновлено ${new Date().toLocaleTimeString('ru-RU')}`;
 $('#tabs').innerHTML=TFS.map(t=>`<button class="${t==TF?'on':''}" data-t="${t}">${t=='1d'?'1D':t}</button>`).join('');
-let h='';if(s){const p=s.pl,dep=+localStorage.dep,rk=+localStorage.rk||1,pos=dep?dep*rk/100/(p.sd/p.hi*1):0;
+let h='';if(s){const p=s.pl,pos=econ(readHistory()).bal*RISK()/100/(p.sd/((p.lo+p.hi)/2));
 const bars=Object.entries(s.pr).map(([k,v])=>`<div class="pb"><span>${LBL[k].split(' —')[0]}</span><div class="bar"><i style="width:${v*100|0}%"></i></div><b>${v*100|0}%</b></div>`).join('');
 const gs=p.gs==null?'нет данных':p.gs>=8?'комфортно (≥ 8 стопов)':p.gs>=6?'достаточно (6–8)':'мало запаса (< 6 стопов)';
 h=`<div class="p"><div class="sh"><div><h2>${LBL[s.key]}</h2><div class="mu s">${STR[s.st]}</div></div><div class="cf"><b>${s.conf}%</b><span class="mu s">уверенность</span></div></div>${bars}
@@ -228,12 +401,12 @@ const pool=r.all.filter(x=>x.score>=MD),row=(L,c)=>`<div class="lv ${c}"><div cl
 <div class="ch">${[...L.k].sort((a,b)=>KW[b]-KW[a]).map(k=>`<span>${KR[k]}</span>`).join('')}</div><div class="mu s">БПУ ${L.bpu.length} · ложных пробоев ${L.fbs.length} · люфт ≈ ${f0(L.luft,1)}</div></div>`;
 $('#lv').innerHTML=`<div class="p"><h2>Уровни</h2><h3>Сопротивления</h3>${pool.filter(x=>x.p>r.P).sort((a,b)=>a.p-b.p).slice(0,4).reverse().map(x=>row(x,'r')).join('')}<h3>Поддержки</h3>${pool.filter(x=>x.p<=r.P).sort((a,b)=>b.p-a.p).slice(0,4).map(x=>row(x,'u')).join('')}</div>`;
 const F=FXD;$('#fx').innerHTML=`<div class="p"><h2>Курсы валют</h2>`+(F?[['USD → RUB',F.ur.toFixed(2)+' ₽',`1 ₽ = ${F.ru.toFixed(5)} $`],['RUB → KZT',F.rk.toFixed(3)+' ₸',`1 ₸ = ${F.kr.toFixed(3)} ₽`],['KZT → USD',F.ku.toFixed(6)+' $',`1 $ = ${F.uk.toFixed(2)} ₸`]].map(x=>`<div class="fx"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join(''):'<div class="mu">Курсы недоступны</div>')+'</div>';
-chart(r);renderStats()}
+if(!DETAIL)chart(r);refresh()}
 async function load(){if(busy)return;busy=true;$('#rf').classList.add('sp');try{const[a,fx]=await Promise.all([Promise.all(TFS.map(kl)),fxl()]);const D={};TFS.forEach((t,i)=>D[t]=a[i]);R=analyze(D);FXD=fx||FXD;updateForecastHistory();$('#er').style.display='none';render()}
 catch(e){$('#er').textContent='Нет данных: '+(e.message||'проверьте интернет');$('#er').style.display='block'}busy=false;$('#rf').classList.remove('sp')}
 $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){TF=t;localStorage.tf=t;render()}};$('#rf').onclick=load;
-for(const k of['dep','rk']){const i=$('#'+k);i.value=localStorage[k]||'';i.oninput=()=>{localStorage[k]=i.value;render()}}
-addEventListener('resize',()=>R&&chart(R[TF]));document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});setInterval(()=>{if(!document.hidden)load()},60000);load();
+for(const k of['dep','rk']){const i=$('#'+k);i.value=localStorage[k]||'';i.oninput=()=>{localStorage[k]=i.value;R?render():refresh()}}
+addEventListener('resize',()=>{if(R&&!DETAIL)chart(R[TF]);refresh()});addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});setInterval(()=>{if(!document.hidden)load()},60000);refresh();route();load();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 (function(){const c=$('#nn'),x=c.getContext('2d'),red=matchMedia('(prefers-reduced-motion: reduce)').matches;let W,H,N=[],m={x:-999,y:-999};
 function sz(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);N=Array.from({length:Math.min(70,W*H/12000|0)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,p:Math.random()*6}))}
